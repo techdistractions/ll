@@ -1,0 +1,22 @@
+THIRD-PARTY NOTICES
+===================
+
+Lite Link's own source is dedicated to the public domain under the
+Unlicense. This dedication does not apply to third-party code.
+
+LLD, LLDCFG, LLFS and LLDBOOTE use portions of the Open Watcom runtime.
+The runtime source is available under the Sybase Open Watcom Public
+License 1.0. See WATCOM.TXT in this directory for the complete terms.
+Source: https://github.com/open-watcom/open-watcom-v2/tree/master/bld/clib
+License: https://spdx.org/licenses/Watcom-1.0.html
+Use of the covered software constitutes acceptance of its license.
+Do not use covered software unless you accept its terms.
+
+LLDBOOTE may contain an UPX decompression stub. UPX and its stub are
+separate copyrighted software, not covered by the Unlicense. The
+unmodified official packer is used with its compressed-executable
+exception. See UPX.TXT and GPL-2.0.TXT for the terms.
+Source: https://github.com/upx/upx
+Release: https://github.com/upx/upx/releases/tag/v5.3.1
+
+No compiler or packer executable is included in this distribution.

@@ -1,188 +1,272 @@
-LITELINK 0.0.14
-==============
-Lite Link (LL) is an experimental micro-networking SUITE for DOS, designed for
-8088-class computers with 256 KB RAM or more. Instead of a conventional
-resident network driver and full stack, it uses a native register-level NIC
-backend and a compact TCP/UDP implementation for LAN/Internet networking.
+LITE LINK 0.0.29
+================
 
-LLShell is ONE application in the suite, not Lite Link itself. The bundled
-utilities share the lightweight networking foundation; more may be added.
+Lite Link is a small networking suite for DOS and early Windows PCs.
+Use a modern Windows PC running LL32 to exchange files with a vintage PC.
+The clients can use an RS2WiFi serial modem or supported native Ethernet
+hardware (NE2000-compatible, PicoMEM and 3Com 3C509B).
 
-CHOOSE A PACKAGE
-  LITELINK-0.0.14-BINARY.ZIP  Programs, configuration examples and user guides.
-  LITELINK-0.0.14-SOURCE.ZIP  Source, examples, documentation and Watcom build.
+This is a work in progress. Nothing is guaranteed to work. Hardware,
+firmware and Windows versions vary. Keep backups of important files.
+Use only on a trusted private LAN: the protocols do not provide TLS,
+authenticated access or protection against malicious modification.
+CRC32 detects accidental corruption only.
 
-DOS: DOS 3.3+, 8086-compatible processor and supported Ethernet hardware.
-Supported native backends: NE2000, PicoMEM NE2000 emulation and 3C509B.
-The DOS apps poll the card directly; do not load a packet driver for them.
+1. WHAT IS INCLUDED
+-------------------
 
-Windows target: Windows 11 x64 or Windows 3.1 with Win32s/Winsock. The new
-0.0.14 host is verified on Windows 11; its Win32s runtime is UNVERIFIED.
-The 0.0.13 host was tested on both. Start the Winsock provider first on 3.1.
-Windows, Win32s, Winsock and compilers are not bundled.
+LL32\LL32.EXE    Windows host (32-bit executable; modern Windows)
+LLD\LLD.EXE      DOS file manager and command-line network tools
+LLW\LLW.EXE      Windows 1.x, 2.x and 3.x client (Win16)
+LLD\LLDCFG.EXE   DOS offline client configuration editor
+LLD\LLDTERM.COM  Small DOS RS2WiFi terminal
+LLFS\LLFS.EXE    Experimental DOS network drive, Ethernet only
+BOOT\WIFI\LLDBOOTW.COM  Emergency RS2WiFi file downloader
+BOOT\ETH\LLDBOOTE.EXE  Emergency native Ethernet file downloader
+CONFIG\*.INI     Commented client configuration templates
+SIZES.TXT       Exact executable sizes and checksums (binary ZIP)
 
-The package contains LLShell32 0.0.14, DOS LLShell 0.0.12 and utilities
-0.0.11r1. Different component version banners are expected.
+DOS clients target 8086/8088. Use DOS 3.30 or later for the full DOS
+suite; LLDBOOTW is designed for DOS 2+. LLW targets Windows 1.01,
+2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
+not a claim of exhaustive compatibility or successful testing on every
+machine. The current release is experimental.
 
-QUICK START
-1. On Windows, copy the WINDOWS folder contents into C:\LITELINK.
-   Create C:\LITELINK\FILES. Edit LL.INI beside LLSH32.EXE:
-     [HOST]
-     BIND=0.0.0.0
-     PORT=21210
-     ROOT=C:\LITELINK\FILES
-     LOG=C:\LITELINK\LLHOST.LOG
-   Run LLSH32.EXE. It should display its listening address.
+2. QUICK START: WINDOWS HOST
+----------------------------
 
-2. On DOS, copy the DOS folder contents into C:\LITELINK.
-   Create C:\LITELINK\FILES. Copy a matching CONFIG example as LL.INI:
-     NE2000.INI   Standard NE2000-compatible card.
-     PICOMEM.INI  PicoMEM emulated NE2000, packed PROM format.
-     3C509.INI    Native 3C509B backend.
-   Edit the DOS IP, mask, gateway, DNS and actual hardware I/O base.
-   Set [SHELL] HOST to the Windows PC's current LAN IPv4 address and set
-   PORT to match Windows. Use a free DOS IP address on the correct subnet.
+Extract the binary ZIP to a writable folder, e.g. C:\LITELINK.
+Open LL32\LL32.EXE. The supplied LL32\LL.INI is the private HOST
+configuration; do not transfer it to a client.
 
-3. From C:\LITELINK on DOS, run LLSTART.BAT. The managers should connect.
-   Run the batch from the installation folder; it supervises remote jobs.
-   File transfers do not require remote command execution to be enabled.
+LL32 serves files from LL32\FILES by default. Copy any files you want
+available to vintage clients into that directory. The host listens on
+TCP 21210 for LLD, LLW and LLFS. Permit that port through the Windows
+firewall on private networks only. Note the host's LAN IPv4 address
+(ipconfig in a Windows command prompt).
 
-All sample addresses are examples. Replace them before connecting. The samples
-use Windows 192.168.0.10, DOS 192.168.0.20 and gateway/DNS 192.168.0.1.
-These must not be used if they conflict with your network. See DOCS\CONFIG.TXT.
-Keep LL.INI beside the programs. Each endpoint has its own local master file.
+For emergency downloads or HTTP utilities, use Bootstrap > Start HTTP
+server (8000). HTTP uploads and LL.INI downloads are disabled by default.
+Enable them only when needed. Do not expose either port to the internet.
+The LOCAL pane includes file sizes and CRC32 checksums. Select files to
+copy between the host and connected client. The standalone host log defaults to
+AUMGR.LOG; LLSTART.LOG reports startup problems.
 
-EVERYDAY USE
-Local is this computer; Peer is the connected computer. Select the source pane
-and copy to the folder shown in the opposite pane. Enter/double-click opens
-folders; Backspace moves up. The . and .. entries stay within the export root.
+3. CREATE A CLIENT LL.INI
+-------------------------
 
-DOS keys:
-  Tab                 Switch pane.
-  Arrows / PgUp/PgDn   Move selection.
-  Space / Insert      Toggle a tag.
-  +                   Select a wildcard pattern.
-  * / -               Select displayed entries / clear tags.
-  F2 / F5             Refresh / copy selected files or folders.
-  F6 / F7             Rename / create a folder.
-  F8                  Enter a remote DOS command.
-  Delete              Confirm file deletion; folder deletion is not recursive.
-  Esc / F10           Cancel at a file boundary / quit.
+Choose one of these files from CONFIG and copy it as LL.INI beside
+LLD.EXE, LLW.EXE or LLFS.EXE:
 
-Windows:
-  Ctrl-click, Ctrl+A, Space or Insert select entries. F5 copies; F4 retries a
-  saved queue. Use the Name field for Rename/Folder and the Command field for
-  Run command. Closing normally tells the DOS peer to end its connection.
+  RS2WIFI.INI  Serial Wi-Fi modem, configured and connected to Wi-Fi.
+  PICOMEM.INI  PicoMEM NE2000 emulation.
+  NE2000.INI   Native NE2000-compatible Ethernet card.
+  3C509.INI    3Com EtherLink III.
 
-Folders copy recursively, including empty folders. Existing directories merge;
-existing destination files are preserved and reported as conflicts. Copying
-uses length/sequence/CRC checks, temporary files and verified commit. Recovery
-resumes at file boundaries, not midway through a partial file. See DOCS\USAGE.TXT.
+Edit SHELL.HOST to match the LL32 PC. For Ethernet, set a unique client
+IP, subnet mask, gateway, DNS and actual adapter I/O address. For serial,
+set COM and BAUD to match the modem. Example addresses in the templates
+are placeholders, not automatically allocated. Never reuse an active IP.
 
-REMOTE COMMANDS
-Set [EXECUTION] ALLOWRUN=ON on DOS and start through LLSTART.BAT. Enter a DOS
-command in the Windows Command field, for example:
-  DIR > LISTING.TXT
-LiteLink saves the job and exits; COMMAND.COM runs it; the supervisor restarts
-LiteLink afterward. Refresh and copy LISTING.TXT back through the file manager.
-Disconnection while the command runs is expected. Acceptance means the job was
-saved, not that it has completed. Wait for completion and reconnection.
+You can edit LL.INI using a text editor, LLDCFG on DOS, or Profiles in
+LL32. In LL32, choose a template, edit it, save a named profile, then
+Publish LL.INI to copy the client profile into the serving root. Enable
+LL.INI downloads under Bootstrap if using HTTP to retrieve it. Profiles
+are saved in PROFILES beside the serving directory, outside that root.
 
-A Windows application may be started through WIN.COM using its installed path.
-Windows must exit normally and return to DOS before LiteLink can resume. For
-unattended jobs, the deployed application or command sequence must arrange that
-exit and save its own results. LiteLink does not remain running to close Windows.
+DOS example (LLDCFG in the same directory as LL.INI):
 
-COMPLETE SUITE (0.0.14 PACKAGE)
-  LLFS.EXE       Optional resident mapped drive; actual DOS 3.30 only.
-  LLRWTEST.EXE   Optional LLFS verifier; see DOCS\TESTING.TXT.
-  LLSHELL.EXE    DOS dual-pane file manager and remote command endpoint.
-  LLSH32.EXE     Windows file manager and TCP listener.
-  LLGET.EXE      HTTP downloader; optional expected CRC32, no native HTTPS.
-  LLTIME.EXE     SNTP clock check/set utility.
-  LLNIC.EXE      Native NIC/MAC hardware initialization probe.
-  NETDIAG.EXE    MAC, loopback, ARP, ping, TCP and basic HTTP diagnostics.
-  AUMON.COM      Transient binary memory monitor for command supervision.
-  LLSTART.BAT    DOS manager supervisor, needed for remote commands.
-  LLDEBUG.BAT    Diagnostic log collector.
+  LLDCFG
+  CFG> NETWORK.BAUD=19200
+  CFG> NETWORK.PACE=1
+  CFG> SHELL.HOST=192.168.1.8
+  CFG> SAVE
 
-Stop the DOS manager before manually running another tool using the NIC.
-  LLNIC
-  NETDIAG ARP 192.168.0.10
-  NETDIAG PING 192.168.0.10
-  NETDIAG TCP 192.168.0.10 21210
-  LLTIME /CHECK
-  LLTIME /SET
-  LLGET http://example.com/file.zip NEWFILE.ZIP
-  LLDEBUG 192.168.0.10 21210
+Use SHOW to display the profile, KEYS for recognized keys and QUIT to
+cancel. LLDCFG NAME.INI edits a named file in the current directory.
+SAVE asks for confirmation and retains the previous file as .BAK.
+LLDCFG edits text only: it does not change a modem's actual baud rate
+or Ethernet hardware settings. Restart clients after changing LL.INI.
 
-See DOCS\COMMANDS.TXT for EVERY utility's exact command-line syntax and
-DOCS\CONFIG.TXT for EVERY LL.INI setting (Windows and DOS). Addresses above
-are examples only. LLTIME is check-only by default; /SET changes DOS time.
+4. USING THE CLIENTS
+--------------------
 
-UPGRADING
-Close the managers before copying new EXEs. Keep your working LL.INI and shared
-files. This version adds LLFS 0.0.2 and its Windows host service. Install the matching
-0.0.14 Windows host to use LLFS. Existing managers/utilities remain included.
-The new optional FILESYSTEM/ISO configuration sections are accepted by the suite.
+LLD (DOS)
+  Run LLD to open the two-pane file manager. Tab changes pane; Enter
+  opens a directory; Backspace goes up; Space/Insert selects a file.
+  F2 refresh, F5 copy, F6 rename, F7 create folder, Del delete, F10 exit.
+  The status line displays transfer time and B/s. See AGENT.LOG.
+  Run LLD /? for supported command-line operations. Examples:
 
-BUILD FROM SOURCE
-Use a complete Open Watcom installation with DOS and Win32 tools/libraries.
-No Python, PowerShell, source generator or image converter is needed.
-Extract the SOURCE ZIP preserving folders into a short path such as C:\LLSRC.
-Set WATCOM to the compiler installation, then choose the appropriate command:
+    LLD GET http://192.168.1.8:8000/TEST.TXT TEST.TXT
+    LLD GET http://192.168.1.8:8000/TEST.TXT TEST.TXT /CRC32=1234ABCD
+    LLD PUT TEST.TXT http://192.168.1.8:8000/TEST.TXT
+    LLD TIME /CHECK
+    LLD TIME /SET
+    LLD NIC
+    LLD DIAG
+    LLD TERM 2 9600
 
-  SET WATCOM=C:\WATCOM
-  C:
-  CD \LLSRC
+  Replace example addresses and CRC32 with real values. GET requires a
+  new output filename. PUT requires uploads enabled on the host. Only
+  HTTP, not HTTPS, is implemented. Exit other networking programs first.
+  Batch jobs can use IF ERRORLEVEL 1 GOTO FAILED (nonzero = failure;
+  detailed error codes vary by command). TIME /SET changes the DOS clock.
 
-  BUILD nt64            Windows x64 Command Prompt, using BINNT64 tools.
-  BUILD nt              Native 32-bit Windows tools from BINNT.
+LLW (Win16)
+  Start LLW.EXE from Windows with LL.INI beside it. The shell attempts
+  to connect after a five-second countdown; click Connect during the
+  countdown to cancel. Select files in either pane, then Send or Get.
+  Use MkDir, Kill or Rename for local file operations. The Show Log
+  checkbox reveals the scrolling log when needed. F7 opens HTTP tools;
+  F8 opens the terminal when RS2WiFi is selected. Disconnect first before
+  using these utilities. LLWIN.LOG contains transfer and error details.
 
-For a DOS-hosted build on a suitable 386+ machine with extended memory:
-  SET PATH=C:\WATCOM\BINW;%PATH%
-  BUILD
+LLDTERM (DOS)
+  LLDTERM [COM] [BAUD], e.g. LLDTERM 2 9600. Defaults: COM2, 9600.
+  F2 sends ATE0, F3 toggles local echo, F4 changes the local UART baud,
+  F10 exits. Changing the local baud does not change the modem's baud.
+  Make sure the modem and PC agree. Supported rates: 1200, 2400, 4800,
+  9600, 19200, 38400. COM1-4 are accepted by the terminal.
 
-Use only the command for your build host. The DOS tools use DOS4GW; keep it on
-PATH. Building needs more hardware than running the DOS apps. On a Windows 3.1
-machine, use the DOS-hosted tools from DOS. Windows 11 x64 cannot run DOS EXEs
-directly. Windows 3.1 runtime support does not imply the compiler runs in Win32s.
+LLFS (DOS, experimental)
+  Use a native Ethernet profile with [FILESYSTEM] settings. Run LLFS to
+  mount the configured drive. Use a free drive letter and start with
+  READONLY=ON. Do not run other NIC applications while LLFS is mounted.
+  Switch to a local drive, close files and run LLFS /U to unmount.
+  This is experimental; do not use it with irreplaceable data.
 
-Successful output is in OUT: LLSHELL.EXE, LLGET.EXE, LLTIME.EXE, LLNIC.EXE,
-NETDIAG.EXE, AUMON.COM and LLSH32.EXE. The DOS target also copies LLSTART.BAT.
-OBJ/MAP/RES files are build products. BUILD.LOG records make diagnostics.
+5. EMERGENCY DOWNLOADS (NO LL.INI REQUIRED)
+------------------------------------------
 
-For target-only builds use BUILD dos / BUILD windows under DOS, or
-BUILD nt64 dos / BUILD nt64 windows on Windows x64. Full requirements, compiler
-flags, resource handling and troubleshooting are in DOCS\BUILD.TXT.
+Copy just the appropriate bootstrapper to a DOS disk. Start LL32's HTTP
+server and put the requested file in the serving root. Use a DOS 8.3
+filename and ensure the destination file does not already exist.
 
-DOCUMENTATION
-  DOCS\INSTALL.TXT  Installation, upgrades and directory layout.
-  DOCS\CONFIG.TXT   All LL.INI settings and step-by-step setup.
-  DOCS\COMMANDS.TXT Command-line reference for all bundled tools.
-  DOCS\USAGE.TXT    File management, utilities and remote commands.
-  DOCS\TROUBLE.TXT  Connection errors, logs and interrupted jobs.
-  DOCS\LIMITS.TXT   Filename, path and recovery limits.
-  DOCS\BUILD.TXT    Complete build and deployment guide (source release).
+RS2WiFi:
+  LLDBOOTW COM HOST-IP FILE BYTES CRC32 [9600|19200]
+  Example: LLDBOOTW 2 192.168.1.8 TEST.TXT 100 1234ABCD 19200
+  Replace 100 and 1234ABCD with the exact length and CRC32 shown in
+  LL32's LOCAL listing. Both are required. The modem must be configured
+  to the specified baud, already on Wi-Fi. Default baud is 9600.
 
-Use a trusted LAN. Transfers and commands are not authenticated or encrypted.
-ALLOWRUN permits arbitrary DOS commands; the shared-file root is not a command
-sandbox. Keep ALLOWRUN=OFF unless command execution is needed.
+Native Ethernet (same subnet, no packet driver):
+  LLDBOOTE NIC BASE LOCAL-IP MASK HOST-IP FILE [CRC32]
+  NIC: 0=NE2000, 1=PicoMEM, 2=3C509B; BASE is hex without trailing h.
+  Example:
+  LLDBOOTE 1 320 192.168.1.20 255.255.255.0 192.168.1.8 TEST.TXT
+  Supply the optional eight-digit CRC32 for better integrity checking.
+  The local IP must be unused and both machines on the same subnet.
 
-LLFS MAPPED DRIVE - NEW IN 0.0.14
-Run LLFS separately from LLSTART. The mapped drive keeps a resident network
-stack while mounted (13,184 bytes plus a 16-byte DOS header). This optional
-mode is different from unloaded LLShell remote commands. Choose C through Z
-in [FILESYSTEM] DRIVE, with LASTDRIVE covering it. C is suitable for a PC
-booted from floppy with no local hard disk. Actual DOS 3.30 is required.
-For writes, set both DOS [FILESYSTEM] READONLY=OFF and Windows [HOST]
-READONLY=OFF. Both default to ON. Host ROOT chooses the exported folder.
-LLFS /U releases the NIC and memory after files close and you select a local
-drive. See DOCS\LLFS.TXT for recovery/limits and DOCS\TESTING.TXT to test.
-Physical-NIC LLFS and this version's Win32s host runtime are UNVERIFIED.
-The latest implemented version is 0.0.14; individual component banners differ.
-LICENSE
-Original Lite Link code: The Unlicense (LICENSE and UNLICENSE). Third-party
-MIT structures and Open Watcom runtime keep their separate terms/notices.
-See THIRDPARTY.TXT, LICENSES and DOCS\LICENSING.TXT. The published v0.0.13
-release is unchanged. OpenAI Codex attribution is preserved.
+Both tools retrieve one file from the host on TCP 8000. A successful
+transfer is not evidence that an arbitrary downloaded EXE is safe to run.
+
+6. LL.INI CLIENT REFERENCE
+--------------------------
+
+Format: ASCII (DOS CRLF recommended), at most 2046 bytes for the common
+shell parser. Use uppercase sections/keys, one key=value per line, no
+spaces around '=' and no indentation. Blank lines and full-line ';' or
+'#' comments are supported; no inline comments. Do not duplicate keys.
+The templates use the common supported subset; not every tool uses every
+setting. Keep passwords and secrets out of profiles you publish.
+
+[NETWORK]
+NIC         RS2WIFI, NE2000, PICOMEM, 3C509 (or 3C509B).
+NICBASE     Ethernet I/O, hex 200-3E0. NE2000/PicoMEM: 20h aligned.
+            Match hardware; e.g. 320 means 320h, not decimal 320.
+IRQ         0-15, advisory hardware IRQ; Ethernet uses polling.
+IDPORT      3C509 ID port, hex 100-1F0, 10h aligned (e.g. 110).
+MACFORMAT   AUTO, PACKED, DOUBLED. PicoMEM template: PACKED.
+MAC         Optional unicast MAC, six colon-separated hex bytes.
+IP          Unique static client IPv4 address (Ethernet).
+NETMASK     Dotted-decimal IPv4 subnet mask (Ethernet).
+GATEWAY     Router IPv4 address (Ethernet).
+DNS         DNS server IPv4 address (Ethernet).
+COM         1 or 2 for RS2WiFi client. Match the physical port.
+BAUD        1200, 2400, 4800, 9600, 19200, 38400. Both ends must
+            match; 9600 is conservative. 19200 with PACE=1 has
+            worked on an XT. 38400 is experimental for DOS; a
+            Windows COMM driver may reject it.
+PACE        RS2WiFi byte delay, 0-20 ms. 4 conservative, 1 faster.
+            0 may cause dropped bytes or failed transfers on an XT.
+RXPACK      128 or 256; 128 portable, 256 optional DOS setting.
+            LLW retains its 128-byte receive packet limit.
+TIMEOUT     2-300 seconds (use <=60 for LLFS compatibility).
+RETRIES     0-5 for common utility compatibility.
+RETRYDELAY  0-60 seconds.
+BLOCKSIZE   File transfer block, 128, 256 or 512 bytes; not RXPACK.
+
+[SHELL]
+MODE        MANAGER (interactive), AGENT (remote control).
+HOST        LL32 IPv4 address on your LAN.
+PORT        TCP 1-65535, normally 21210 (not HTTP port 8000).
+ROOT        Nonempty share name, up to 63 chars; normally FILES.
+REQUEST     Optional requested DOS 8.3 filename; normally empty.
+
+[EXECUTION]
+ALLOWRUN    OFF (recommended), ON permits remote execution.
+JOBMEM      OFF or ON; keep OFF unless required by a workflow.
+RUNTIMEOUT  Optional legacy job setting, 0-65535; normally omit.
+OUTPUTLIMIT Optional legacy job setting, 0-65535; normally omit.
+
+[TIME]
+SERVER      NTP server hostname, 1-253 chars, e.g. pool.ntp.org.
+PORT        NTP UDP port, normally 123 (1-65535).
+UTCOFFSET   Signed minutes from UTC, -720 to 840 (0 = UTC,
+            600 = Brisbane). Adjust yourself for daylight saving.
+
+[GET]
+MAXKB       HTTP download limit in KiB, 1-65535. Template 16384.
+
+[FILESYSTEM] (LLFS only, native Ethernet)
+DRIVE       Free DOS drive letter C-Z, within LASTDRIVE.
+SHARE       Share name, normally FILES.
+READONLY    ON (recommended) or OFF. Host must also permit writes.
+TIMEOUT     2-60 seconds.
+
+[ISO]
+ENABLED     OFF. Reserved; not implemented.
+
+7. LL32 HOST LL.INI (PRIVATE)
+----------------------------
+
+This is a separate configuration file beside LL32.EXE. Do not publish
+it as a client profile. The supplied template omits ROOT and LOG so
+LL32 uses FILES and AUMGR.LOG beside the executable. That FILES folder
+must exist. If overriding paths, use absolute paths and create ROOT.
+
+[HOST]
+BIND        Local IPv4 listener address; 0.0.0.0 = all interfaces.
+PORT        Peer TCP port 1-65535, normally 21210.
+ROOT        Optional serving directory path, <=239 bytes.
+LOG         Optional log file path.
+READONLY    ON (default) or OFF; controls LLFS write permission.
+
+[NETWORK]
+TIMEOUT     2-300 seconds.
+BLOCKSIZE   128, 256 or 512 bytes.
+
+8. IF SOMETHING DOES NOT WORK
+-----------------------------
+
+* Check LL32 is running, both IP addresses are correct and firewall
+  rules permit the required LAN ports. HTTP must be enabled separately.
+* Check the selected NIC, Ethernet base or COM port and modem baud.
+* Try 9600 baud and PACE=4 for serial problems. Change one setting at a
+  time. A Windows COMM error can mean the baud rate is unsupported.
+* Try the standalone bootstrapper to isolate the network from LL.INI.
+* PicoMEM may need a power cycle after a crash/warm reset.
+* Check AGENT.LOG, LLWIN.LOG, AUMGR.LOG (or configured LOG) and LLSTART.LOG for details.
+* Use copies of disposable files for tests, check CRC32 and keep backups.
+
+9. SOURCE AND LICENSE
+---------------------
+
+The project source is provided under the Unlicense (see LICENSE).
+Third-party runtime code is subject to its own license. Open Watcom
+runtime portions are available under the Sybase Open Watcom Public
+License; source: https://github.com/open-watcom/open-watcom-v2/tree/master/bld/clib
+License: https://spdx.org/licenses/Watcom-1.0.html
+See LICENSES\WATCOM.TXT for the complete license. No compiler or developer toolchain
+is bundled. To compile the source checkout, see BUILD.TXT and run MAKE.

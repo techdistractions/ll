@@ -499,8 +499,15 @@ ENDIF
     jmp ip_tcp_read
 ip_arp_read:
 IFDEF LL_DIAGNOSTIC
+IFDEF LLD_FULL
+    cmp word ptr _lld_diag_active,0
+    je lld_no_arp_sample
+ENDIF
     inc word ptr _diag_arp_rx
     call diag_save_arp
+IFDEF LLD_FULL
+lld_no_arp_sample:
+ENDIF
 ENDIF
     cmp word ptr [bx+IP_FRAME+14],0100h
     jne ip_pump_timer

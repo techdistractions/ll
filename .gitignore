@@ -1,19 +1,10 @@
 /OUT/
+/DIST/
 *.OBJ
 *.MAP
-*.LST
-*.LOG
-LLQUEUE.*
-LLVIEW.*
-LLJOB.*
-AUJOB.*
-AUDONE.TXT
+*.EXE
+*.COM
 *.RES
-/RELEASES/
-/TOOLS/GITHUB/LEGACY/
-/TOOLS/GITHUB/LEGACY/
-/TOOLS/GITHUB/CLEAN-ROOT.cmd
-
-# Local release validation, scratch files and toolchain temporary files.
-/WORK/
-/TEMP/
+*.LOG
+/PUBLIC/
+LL.INI

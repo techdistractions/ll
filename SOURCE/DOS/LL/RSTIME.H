@@ -1,0 +1,4 @@
+#include "RSCLK.H"
+/* The modem exposes its RTC, not raw UDP. No proof of fresh NTP nonce is
+ * exposed by ATI7. Explicit /SET uses the validated sample; its freshness is not independently verified. */
+static int rs_time_read(u32*sec){char command[350],response[96];u16 start,wait;int ok=0;if(ll_ntp_port!=123){say("RS2WIFI modem clock requires NTP port 123.");return 0;}if(!rs_hostname(timeserver)){say("Invalid NTP hostname.");return 0;}if(rs_begin())goto done;cp(command,"AT&T\"UTC,%yyyy-%MM-%dd %HH:%mm:%ss,");cp(command+len(command),timeserver);cp(command+len(command),"\"");if(rs_cmd(command))goto done;wait=timeout*18;if(wait>540)wait=540;start=net_ticks();do{u16 t=net_ticks();while((u16)(net_ticks()-t)<36);if(!rs_query("ATI7",response))goto done;if(rs_clock_parse(response,sec)){say("Modem UTC clock:");say(response);ok=1;break;}}while((u16)(net_ticks()-start)<wait);done:if(!ok)rs_report();rs_util_close();return ok;}

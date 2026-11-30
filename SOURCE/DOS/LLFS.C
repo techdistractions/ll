@@ -1,3 +1,4 @@
+#include "../SHARED/LLVER.H"
 /* LLFS experimental DOS 3.3 filesystem redirector.
  * Installer may call DOS. Resident dispatch NEVER calls DOS or writes logs.
  * All on-wire requests are bounded, sequenced, CRC checked and never replayed.
@@ -148,14 +149,14 @@ void __cdecl fs_dispatch(void){
 }
 #pragma code_seg ("FSINIT", "INITCODE")
 int __cdecl ll_main(void){u8 far*lol;u16 env,i;int k;u32 vec;
- lf=logopen("LLFS.LOG");if(lf<0)lf=create("LLFS.LOG");if(lf>=0)seekend(lf);say("LiteLink LLFS 0.0.2 - DOS network filesystem");args();fs_psp=getpsp();fs_control(0);
+ lf=logopen("LLFS.LOG");if(lf<0)lf=create("LLFS.LOG");if(lf>=0)seekend(lf);say("LiteLink LLFS " LL_VERSION " - DOS network filesystem");args();fs_psp=getpsp();fs_control(0);
  if(ac==1&&ieq(argument,"/U")){
   if((fs_info[0]&0xff00)!=0xd700||fs_info[1]!=0x4c4c||fs_info[2]!=0x4653){say("LLFS is not installed.");return 1;}
   if(curdrive()==(fs_info[0]&255)){say("Switch to a local drive before LLFS /U.");return 1;}
   vec=vector();if((u16)vec!=fs_info[6]||(u16)(vec>>16)!=fs_info[7]){say("Another INT 2F owner was installed later; cannot safely unload.");return 1;}
   fs_control(1);if(fs_info[0]){say("Open files prevent unmount.");return 1;}fs_restore();if(release(fs_info[3])){say("Unmounted, but DOS memory release failed.");return 1;}say("LLFS unmounted; NIC and resident memory released.");val("Resident stack peak bytes=",fs_info[2]&0x7fff);if(fs_info[2]&0x8000)say("WARNING: write outcome uncertain; inspect affected files. No operation was replayed.");return 0;
  }
- if(ac){say("Usage: LLFS [ /U ] ; settings in LL.INI");return 1;}
+ if(ac){say("Usage: LLFS [ /U ] ; settings in LL.INI");say("Open Watcom runtime source: Sybase Open Watcom Public License 1.0; see LICENSES/WATCOM.TXT.\r\nhttps://github.com/open-watcom/open-watcom-v2/tree/master/bld/clib\r\n");return 1;}
  if((fs_info[0]&0xff00)==0xd700&&fs_info[1]==0x4c4c&&fs_info[2]==0x4653){say("LLFS is already installed.");return 1;}
  if(dosver()!=0x1e03){say("This experimental redirector requires actual DOS 3.30.");return 1;}
  if(!fsconfig()){say("Invalid LL.INI: require NETWORK, SHELL HOST/PORT, FILESYSTEM DRIVE/SHARE.");return 1;}

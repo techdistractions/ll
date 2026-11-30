@@ -1,10 +1,17 @@
+#ifndef LL_DOS_COMMON_INCLUDED
+#define LL_DOS_COMMON_INCLUDED
+/* W010 RS2WIFI utility integration */
 /* LiteLink source guide:
  * Common LLTime/LLGet DOS runtime, config parser and transport setup.
  * Textually included by TIME.C or GET.C. Defines the direct DOS-call wrappers.
  * NETWORK selects the direct, polled NIC backend; utility-specific sections remain separate.
  */
 typedef unsigned char u8;typedef unsigned short u16;typedef unsigned long u32;
+#ifdef LLD_FULL
+extern u8 netstate[5120];
+#else
 u8 netstate[5120];
+#endif
 u8 ll_ntp_request[48],ll_ntp_reply[48];u16 ll_ntp_port=123,ll_ntp_active,ll_ntp_received;
 extern int __cdecl ll_prepare(void);extern int __cdecl ll_ntp(void);extern int __cdecl net_open(void);extern int __cdecl net_recv(void*,unsigned);extern int __cdecl net_send(const void*,unsigned);extern void __cdecl net_close(void);extern u16 __cdecl net_ticks(void);
 static int op(const char*);static int rd(int,void*,unsigned);static int wr(int,const void*,unsigned);static int cl(int);static int create(const char*);static void seekend(int);static void del(const char*);static u8 pin(u16);static void pout(u16,u8);static void tail(char*);
@@ -23,9 +30,20 @@ static int logopen(const char*);
 #pragma aux tail="push es" "mov ah,62h" "int 21h" "mov es,bx" "xor cx,cx" "mov cl,es:[80h]" "mov si,81h" "jcxz short L2" "L1:" "mov al,es:[si]" "mov [di],al" "inc si" "inc di" "loop L1" "L2:" "mov byte ptr [di],0" "pop es" parm [di] modify [ax bx cx si di];
 static unsigned len(const char*s){unsigned n=0;while(s[n])n++;return n;}static void cp(char*d,const char*s){while((*d++=*s++)!=0);}static int eq(const char*a,const char*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}static char upper(char c){return c>='a'&&c<='z'?c-32:c;}static int ieq(const char*a,const char*b){while(*a&&upper(*a)==upper(*b)){a++;b++;}return upper(*a)==upper(*b);}static int prefix(const char*a,const char*b){while(*b)if(upper(*a++)!=upper(*b++))return 0;return 1;}
 static u16 word(unsigned o){return netstate[o]|((u16)netstate[o+1]<<8);}static void put(unsigned o,u16 n){netstate[o]=(u8)n;netstate[o+1]=(u8)(n>>8);}static void bytes(unsigned o,const u8*s,unsigned n){while(n--)netstate[o++]=*s++;}
-static int lf=-1;static char line[768],ini[4096],cmd[128],*av[8];static unsigned ac;static char macoverride[18];static u16 macmode,nictype,idport=0x110,macformat_seen;static u16 nic,port=0,timeout=30,pingwait=3,count=4;static u8 ip[4],mask[4],gate[4],dns[4];static char host[254],path[256],out[13];static u32 limit=16777216UL;static u16 retries=2,retrydelay=3,blocksize=256;static int tzoffset=0;static char timeserver[254];
+#ifdef LLD_FULL
+#include "../LLDSHARE.H"
+#define ini lld_ini
+#else
+static char ini[4096];
+#endif
+static int lf=-1;static char line[768],cmd[128],*av[8];static unsigned ac;static char macoverride[18];static u16 macmode,nictype,idport=0x110,macformat_seen;static u16 nic,port=0,timeout=30,pingwait=3,count=4;static u8 ip[4],mask[4],gate[4],dns[4];static char host[254],path[256],out[13];static u32 limit=16777216UL;static u16 retries=2,retrydelay=3,blocksize=256;static int tzoffset=0;static char timeserver[254];
 static void say(const char*s){wr(2,s,len(s));wr(2,"\r\n",2);if(lf>=0){wr(lf,s,len(s));wr(lf,"\r\n",2);}}
-static void num(char*s,u32 n){char b[12];unsigned i=0,j=len(s);do{b[i++]=(char)('0'+n%10);n/=10;}while(n);while(i)s[j++]=b[--i];s[j]=0;}static void val(const char*s,u32 n){cp(line,s);num(line,n);say(line);}static void hx(char*s,u8 n){const char*d="0123456789ABCDEF";s[0]=d[n>>4];s[1]=d[n&15];s[2]=0;}
+#ifdef LLD_FULL
+#define num lld_decimal
+#else
+static void num(char*s,u32 n){char b[12];unsigned i=0,j=len(s);do{b[i++]=(char)('0'+n%10);n/=10;}while(n);while(i)s[j++]=b[--i];s[j]=0;}
+#endif
+static void val(const char*s,u32 n){cp(line,s);num(line,n);say(line);}static void hx(char*s,u8 n){const char*d="0123456789ABCDEF";s[0]=d[n>>4];s[1]=d[n&15];s[2]=0;}
 static void macstr(char*s,const u8*p,unsigned stride){unsigned i;for(i=0;i<6;i++){hx(s,p[i*stride]);s+=2;if(i<5)*s++=':';}*s=0;}
 static void addrstr(char*s,const u8*a){unsigned i;*s=0;for(i=0;i<4;i++){num(s,a[i]);if(i<3){s+=len(s);*s++='.';*s=0;}}}
 static int number(const char*s,u16*out,unsigned base){u32 n=0;unsigned v;if(!*s)return 0;if(base==16&&s[0]=='0'&&upper(s[1])=='X')s+=2;if(!*s)return 0;while(*s){char c=upper(*s++);if(c>='0'&&c<='9')v=c-'0';else if(c>='A'&&c<='F')v=c-'A'+10;else return 0;if(v>=base)return 0;n=n*base+v;if(n>65535)return 0;}*out=(u16)n;return 1;}
@@ -36,12 +54,42 @@ static char* trim(char*s){char*e;while(*s==' '||*s=='\t')s++;e=s+len(s);while(e>
 #define LL_LEN len
 #define LL_COPY cp
 #include "../LLPATH.H"
+#ifdef LL_RS2_UTIL
+#ifdef LLD_FULL
+/* declarations in LLDSHARE.H */
+#else
+static u16 rs_com,rs_baud,rs_pace;
+#endif
+static int rs_nic(const char*s){return ieq(s,"RS2WIFI");}
+static int rs_config_key(const char*k,const char*v){
+ if(ieq(k,"COM"))return number(v,&rs_com,10)&&rs_com>=1&&rs_com<=2?1:-1;
+ if(ieq(k,"BAUD"))return number(v,&rs_baud,10)&&(rs_baud==1200||rs_baud==2400||rs_baud==4800||rs_baud==9600||rs_baud==19200||rs_baud==38400)?1:-1;
+#ifdef LLD_FULL
+ if(ieq(k,"RXPACK"))return number(v,&rs_rxpack,10)&&(rs_rxpack==128||rs_rxpack==256)?1:-1;
+#endif
+ if(ieq(k,"PACE"))return number(v,&rs_pace,10)&&rs_pace<=20?1:-1;
+ return 0;
+}
+#else
+#define rs_nic(s) 0
+#define rs_config_key(k,v) 0
+#endif
 static int config(void){int f,n,section=0;unsigned seen=0,hasdns=0;char*s,*e,*v;f=ll_open_master();if(f>=0){say("Master configuration:");say(ll_masterpath);}if(f<0){say("Missing LL.INI; no network operation attempted.");return 0;}n=rd(f,ini,sizeof(ini)-1);cl(f);if(n<1||n==sizeof(ini)-1)return 0;ini[n]=0;s=ini;while(*s){while(*s=='\r'||*s=='\n')s++;if(!*s)break;e=s;while(*e&&*e!='\r'&&*e!='\n')e++;if(*e)*e++=0;s=trim(s);if(!*s||*s==';'||*s=='#'){s=e;continue;}if(*s=='['){if(ieq(s,"[NETWORK]"))section=1;else if(ieq(s,"[TIME]"))section=2;else if(ieq(s,"[GET]"))section=3;else if(ieq(s,"[SHELL]")||ieq(s,"[HOST]")||ieq(s,"[EXECUTION]")||ieq(s,"[FILESYSTEM]")||ieq(s,"[ISO]"))section=4;else return 0;s=e;continue;}v=s;while(*v&&*v!='=')v++;if(!*v)return 0;*v++=0;s=trim(s);v=trim(v);if(section==4){s=e;continue;}
- if(section==1){if(ieq(s,"NIC")){if(ieq(v,"NE2000"))nictype=0;else if(ieq(v,"PICOMEM"))nictype=1;else if(ieq(v,"3C509")||ieq(v,"3C509B"))nictype=2;else{say("Unknown NIC; use NE2000, PICOMEM or 3C509. No hardware touched.");return 0;}}else if(ieq(s,"IDPORT")){if(!number(v,&idport,16)||idport<0x100||idport>0x1f0||(idport&15))return 0;}else if(ieq(s,"NICBASE")){if(!number(v,&nic,16)||nic<0x200||nic>0x3e0||(nic&15))return 0;seen|=1;}else if(ieq(s,"IP")){if(!address(v,ip))return 0;seen|=2;}else if(ieq(s,"NETMASK")){if(!address(v,mask))return 0;seen|=4;}else if(ieq(s,"GATEWAY")){if(!address(v,gate))return 0;seen|=8;}else if(ieq(s,"DNS")){if(!address(v,dns))return 0;hasdns=1;}else if(ieq(s,"MAC")){if(!macconfig(v))return 0;cp(macoverride,v);}else if(ieq(s,"MACFORMAT")){macformat_seen=1;if(ieq(v,"AUTO"))macmode=0;else if(ieq(v,"PACKED"))macmode=2;else if(ieq(v,"DOUBLED"))macmode=1;else return 0;}else if(ieq(s,"TIMEOUT")){if(!number(v,&timeout,10)||timeout<2||timeout>300)return 0;}else if(ieq(s,"RETRIES")){if(!number(v,&retries,10)||retries>5)return 0;}else if(ieq(s,"RETRYDELAY")){if(!number(v,&retrydelay,10)||retrydelay>60)return 0;}else if(ieq(s,"BLOCKSIZE")){if(!number(v,&blocksize,10)||(blocksize!=128&&blocksize!=256&&blocksize!=512))return 0;}else if(ieq(s,"PINGWAIT")){if(!number(v,&pingwait,10)||!pingwait||pingwait>60)return 0;}else if(ieq(s,"PINGCOUNT")){if(!number(v,&count,10)||!count||count>20)return 0;}else if(!ieq(s,"IRQ"))return 0;}
+ if(section==1){int rk=rs_config_key(s,v);if(rk<0)return 0;if(rk>0){s=e;continue;}if(ieq(s,"NIC")){if(ieq(v,"NE2000"))nictype=0;else if(ieq(v,"PICOMEM"))nictype=1;else if(ieq(v,"3C509")||ieq(v,"3C509B"))nictype=2;else if(rs_nic(v))nictype=3;else{say("Unknown NIC; use a supported LiteLink NIC. No hardware touched.");return 0;}}else if(ieq(s,"IDPORT")){if(!number(v,&idport,16)||idport<0x100||idport>0x1f0||(idport&15))return 0;}else if(ieq(s,"NICBASE")){if(!number(v,&nic,16)||nic<0x200||nic>0x3e0||(nic&15))return 0;seen|=1;}else if(ieq(s,"IP")){if(!address(v,ip))return 0;seen|=2;}else if(ieq(s,"NETMASK")){if(!address(v,mask))return 0;seen|=4;}else if(ieq(s,"GATEWAY")){if(!address(v,gate))return 0;seen|=8;}else if(ieq(s,"DNS")){if(!address(v,dns))return 0;hasdns=1;}else if(ieq(s,"MAC")){if(!macconfig(v))return 0;cp(macoverride,v);}else if(ieq(s,"MACFORMAT")){macformat_seen=1;if(ieq(v,"AUTO"))macmode=0;else if(ieq(v,"PACKED"))macmode=2;else if(ieq(v,"DOUBLED"))macmode=1;else return 0;}else if(ieq(s,"TIMEOUT")){if(!number(v,&timeout,10)||timeout<2||timeout>300)return 0;}else if(ieq(s,"RETRIES")){if(!number(v,&retries,10)||retries>5)return 0;}else if(ieq(s,"RETRYDELAY")){if(!number(v,&retrydelay,10)||retrydelay>60)return 0;}else if(ieq(s,"BLOCKSIZE")){if(!number(v,&blocksize,10)||(blocksize!=128&&blocksize!=256&&blocksize!=512))return 0;}else if(ieq(s,"PINGWAIT")){if(!number(v,&pingwait,10)||!pingwait||pingwait>60)return 0;}else if(ieq(s,"PINGCOUNT")){if(!number(v,&count,10)||!count||count>20)return 0;}else if(!ieq(s,"IRQ"))return 0;}
  else if(section==2){if(ieq(s,"SERVER")){if(!*v||len(v)>253)return 0;cp(timeserver,v);}else if(ieq(s,"PORT")){if(!number(v,&ll_ntp_port,10)||!ll_ntp_port)return 0;}else if(ieq(s,"UTCOFFSET")){u16 t;int sign=1;if(*v=='-'){sign=-1;v++;}else if(*v=='+')v++;if(!number(v,&t,10)||t>840||(sign<0&&t>720))return 0;tzoffset=sign*(int)t;}else return 0;}
  else if(section==3){if(ieq(s,"MAXKB")){u16 kb;if(!number(v,&kb,10)||!kb)return 0;limit=(u32)kb*1024UL;}else return 0;}else return 0;s=e;}
- if(!hasdns){unsigned i;for(i=0;i<4;i++)dns[i]=gate[i];}if(nictype!=2&&(nic&31))return 0;if(nictype==1&&!macformat_seen)macmode=2;return seen==15;}
+ if(nictype==3)return 1;if(!hasdns){unsigned i;for(i=0;i<4;i++)dns[i]=gate[i];}if(nictype!=2&&(nic&31))return 0;if(nictype==1&&!macformat_seen)macmode=2;return seen==15;}
+#ifdef LLD_FULL
+static int lld_skip,lld_extra,lld_rc=1;
+/* Reparse the unmodified PSP tail for every subcommand. */
+static void args(void){char*s;int skip=lld_skip;ac=0;lld_extra=0;tail(cmd);s=cmd;while(*s){while(*s==' '||*s=='\t')s++;if(!*s)break;if(skip)skip=0;else if(ac<8)av[ac++]=s;else lld_extra=1;while(*s&&*s!=' '&&*s!='\t')s++;if(*s)*s++=0;}}
+#define LLD_FAIL(n) (lld_rc=(n))
+#define LLD_RESULT(ok) ((ok)?0:lld_rc)
+#else
 static void args(void){char*s;tail(cmd);s=cmd;while(*s&&ac<8){while(*s==' '||*s=='\t')s++;if(!*s)break;av[ac++]=s;while(*s&&*s!=' '&&*s!='\t')s++;if(*s)*s++=0;}}
+#define LLD_FAIL(n) ((void)0)
+#define LLD_RESULT(ok) ((ok)?0:1)
+#endif
 static void setup(void){unsigned i;for(i=0;i<sizeof(netstate);i++)netstate[i]=0;put(4,port);put(6,timeout*18);put(18,len(host));bytes(20,(u8*)host,len(host));put(3912,nic);bytes(3978,(u8*)macoverride,len(macoverride)+1);put(4050,macmode);put(4052,nictype);put(4054,idport);bytes(3996,ip,4);bytes(4000,mask,4);bytes(4004,gate,4);bytes(4008,dns,4);ll_ntp_active=ll_ntp_received=0;}
 static void waitretry(unsigned attempt){u16 ticks=(u16)(retrydelay*18*(attempt+1)),begin=net_ticks();if(ticks>1080)ticks=1080;val("Retry backoff ticks=",ticks);while((u16)(net_ticks()-begin)<ticks);}
 
@@ -61,3 +109,8 @@ static void nic_report(void){
  }
  say("Direct polling; no LiteLink IRQ handler, resident driver or TSR.");
 }
+#ifdef LL_RS2_UTIL
+#include "RSUTIL.H"
+#endif
+
+#endif

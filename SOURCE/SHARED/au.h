@@ -68,7 +68,10 @@ static void set16(u8*p,u16 n){p[0]=(u8)n;p[1]=(u8)(n>>8);}
 static u32 get32(const u8*p){return (u32)get16(p)|((u32)get16(p+2)<<16);}
 static void set32(u8*p,u32 n){set16(p,(u16)n);set16(p+2,(u16)(n>>16));}
 /* IEEE CRC32, same wire values; 16-entry table avoids eight bit loops/byte. */
-static u32 crcstep(u32 c,const u8*p,unsigned n){static const u32 t[]={0x00000000UL,0x1db71064UL,0x3b6e20c8UL,0x26d930acUL,0x76dc4190UL,0x6b6b51f4UL,0x4db26158UL,0x5005713cUL,0xedb88320UL,0xf00f9344UL,0xd6d6a3e8UL,0xcb61b38cUL,0x9b64c2b0UL,0x86d3d2d4UL,0xa00ae278UL,0xbdbdf21cUL};while(n--){c^=*p++;c=(c>>4)^t[(unsigned)c&15];c=(c>>4)^t[(unsigned)c&15];}return c;}
+#ifndef LLD_SHARED_RS
+static
+#endif
+u32 crcstep(u32 c,const u8*p,unsigned n){static const u32 t[]={0x00000000UL,0x1db71064UL,0x3b6e20c8UL,0x26d930acUL,0x76dc4190UL,0x6b6b51f4UL,0x4db26158UL,0x5005713cUL,0xedb88320UL,0xf00f9344UL,0xd6d6a3e8UL,0xcb61b38cUL,0x9b64c2b0UL,0x86d3d2d4UL,0xa00ae278UL,0xbdbdf21cUL};while(n--){c^=*p++;c=(c>>4)^t[(unsigned)c&15];c=(c>>4)^t[(unsigned)c&15];}return c;}
 static int valid(const char*s){unsigned a=0,b=0,dot=0;char base[9];const char*p=s;
  if(!*s||slen(s)>12)return 0;zero(base,sizeof(base));
  while(*p){char c=*p++;if(c=='.'){if(dot||!a)return 0;dot=1;continue;}

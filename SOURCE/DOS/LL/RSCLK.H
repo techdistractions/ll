@@ -1,0 +1,3 @@
+/* Modem calendar format: %yyyy-%MM-%dd %HH:%mm:%ss, UTC.
+ * Kept separate for portable host-side calendar tests. */
+static int rs_clock_parse(const char*s,u32*out){unsigned v[6],i,j,y,m;static const unsigned offsets[]={0,5,8,11,14,17};u32 days=0;if(len(s)!=19||s[4]!='-'||s[7]!='-'||s[10]!=' '||s[13]!=':'||s[16]!=':')return 0;for(i=0;i<6;i++){v[i]=0;for(j=0;j<(i?2:4);j++){char c=s[offsets[i]+j];if(c<'0'||c>'9')return 0;v[i]=v[i]*10+(c-'0');}}if(v[0]<2000||v[0]>2099||v[1]<1||v[1]>12||v[2]<1||v[2]>monthdays(v[0],v[1])||v[3]>23||v[4]>59||v[5]>59)return 0;for(y=1970;y<v[0];y++)days+=365+leap(y);for(m=1;m<v[1];m++)days+=monthdays(v[0],m);*out=(days+v[2]-1)*86400UL+(u32)v[3]*3600UL+(u32)v[4]*60UL+v[5];return 1;}

@@ -1,7 +1,9 @@
+/* W009 local navigation */
 /* Root-relative tree operations. Each call restores the exported DOS cwd. */
 #include "LLTREE.H"
+#include "LLLOCAL.H"
 static u16 peer_tree;
-static int dos_tree_path(char*out,const char*base,const char*rel){char joined[64];unsigned n=slen(rootabs);if(!reljoin(joined,base,rel)||n+slen(joined)+2>=64)return 0;textcopy(out,rootabs);if(joined[0]){if(n&&out[n-1]!='\\')out[n++]='\\';textcopy(out+n,joined);}return 1;}
+static int dos_tree_path(char*out,const char*base,const char*rel){return ll_absjoin(out,base[0]?base:rootabs,rel,64);}
 /* Reuse DOS find state for sequential entries; avoid rereading each folder per file. */
 static u8 tree_dta[43];static char tree_findpath[67];static u16 tree_findnext;static int tree_findvalid;
 static int dos_tree_scan(const char*full,u16 ordinal,u8*e){int rc,result=0;unsigned at;if(dchdir(full)<0)return -1;dsetdta(tree_dta);if(tree_findvalid&&ordinal&&ordinal==tree_findnext&&same(full,tree_findpath)){at=ordinal;rc=dnext();}else{at=0;rc=dfind("*.*");}while(rc==0){if(!navname((char*)tree_dta+30)){if(at++==ordinal){if(ordinal>=4096){result=-1;break;}if(!valid((char*)tree_dta+30)){result=-2;break;}zero(e,22);textcopy((char*)e,(char*)tree_dta+30);copy(e+13,tree_dta+26,4);e[17]=tree_dta[21];copy(e+18,tree_dta+24,2);copy(e+20,tree_dta+22,2);result=1;break;}}rc=dnext();}tree_findvalid=result>0||result==-2;if(tree_findvalid){textcopy(tree_findpath,full);tree_findnext=ordinal+1;}dsetdta(dta);return result;}

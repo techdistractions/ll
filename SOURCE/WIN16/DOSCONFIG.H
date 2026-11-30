@@ -1,0 +1,4 @@
+static int number(const char*s,u16*out,int hex){u16 n=0,x;unsigned base=hex?16:10;if(!*s)return 0;if(hex&&s[0]=='0'&&(s[1]=='x'||s[1]=='X'))s+=2;while(*s){char c=*s++;if(c>='0'&&c<='9')x=c-'0';else if(hex&&c>='A'&&c<='F')x=c-'A'+10;else if(hex&&c>='a'&&c<='f')x=c-'a'+10;else return 0;if(x>=base||n>(65535U-x)/base)return 0;n=n*base+x;}*out=n;return 1;}
+static int addr(const char*s,u8*a){unsigned i,j;u16 n;char b[4];for(i=0;i<4;i++){j=0;while(*s&&*s!='.'){if(j==3)return 0;b[j++]=*s++;}b[j]=0;if(!number(b,&n,0)||n>255)return 0;a[i]=(u8)n;if(i<3){if(*s++!='.')return 0;}else if(*s)return 0;}return 1;}
+static int macconfig(const char*s){unsigned i;u16 n;char b[3];u8 any=0,first=0;if(slen(s)!=17)return 0;for(i=0;i<6;i++){b[0]=s[i*3];b[1]=s[i*3+1];b[2]=0;if(!number(b,&n,1))return 0;if(i<5&&s[i*3+2]!=':')return 0;if(!i)first=(u8)n;any|=(u8)n;}return any&&!(first&1);}
+

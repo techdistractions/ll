@@ -301,8 +301,15 @@ ne_tx_copied:
     call ne_dma_done
     jc ne_dma_error
 IFDEF LL_DIAGNOSTIC
+IFDEF LLD_FULL
+    cmp word ptr _lld_diag_active,0
+    je lld_no_verify
+ENDIF
     call diag_verify_tx
     jc ne_dma_error
+IFDEF LLD_FULL
+lld_no_verify:
+ENDIF
 ENDIF
     mov dx,[bx+CFG_NIC-NNET_BASE]
     add dx,004h
@@ -319,7 +326,14 @@ ENDIF
     mov al,26h
     out dx,al
 IFDEF LL_DIAGNOSTIC
+IFDEF LLD_FULL
+    cmp word ptr _lld_diag_active,0
+    je lld_no_wait_tx
+ENDIF
     call diag_wait_tx
+IFDEF LLD_FULL
+lld_no_wait_tx:
+ENDIF
 ENDIF
     jmp ne_success
 ne_receive:

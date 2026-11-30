@@ -1,0 +1,10 @@
+format dos
+option quiet
+option stack=4096
+option start=start
+order clname CODE clname DATA clname BSS clname STACK
+option map=OUT\LLDBOOTE.MAP
+name OUT\LLDBOOTE.EXE
+file OUT\BOOTNET.OBJ,OUT\LLDBOOTE.OBJ
+libpath '%WATCOM%\lib286\dos'
+library clibs.lib

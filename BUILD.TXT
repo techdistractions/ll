@@ -1,0 +1,32 @@
+BUILDING LITE LINK 0.0.29
+========================
+
+Install Open Watcom (Windows-hosted tools, with DOS and Windows SDK
+headers and libraries) and GNU binutils with i386 ELF support. Set the
+WATCOM environment variable to the Open Watcom directory. MAKE finds
+BINNT64 or BINNT, or use OWBIN to specify the tools folder explicitly.
+Use an ELF-capable GNU i386 binutils build, not a PE-only MinGW build.
+GNU as.exe and ld.exe must be on PATH (or set GAS and GLD to full paths).
+UPX is optional; if on PATH it attempts 8086-compatible packing of the
+Ethernet bootstrapper, retaining an unpacked build if packing fails.
+
+From a Windows command prompt in the source checkout:
+
+    MAKE
+
+This builds all eight executables into DIST, including LL32. OUT is
+scratch space created during compilation, not part of the source tree.
+The source export contains the prepared Win16 shared headers and ACK
+transport code used in this release, rather than developer patch scripts.
+The two COM programs are assembled from source, not prebuilt blobs.
+The Win32 executable is a 32-bit target, regardless of the build PC.
+MAKE stops on a failed build command; no audit or emulator is needed.
+It does not build a firmware image or install a compiler. Native hardware
+compatibility and successful compilation are separate questions.
+
+Open Watcom: https://github.com/open-watcom/open-watcom-v2
+GNU binutils: https://www.gnu.org/software/binutils/
+UPX: https://upx.github.io/
+
+Read README.TXT for runtime configuration and limitations. The build
+uses the supplied host template, never your private configuration.

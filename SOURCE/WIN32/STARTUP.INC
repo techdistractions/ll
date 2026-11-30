@@ -19,7 +19,7 @@ static void stage_record(const char*state,const char*stage,const char*domain,u32
 static void startup_fail(const char*stage,const char*domain,u32 code,const char*detail){char b[1000];HANDLE err;DWORD n;stage_record("FAIL",stage,domain,code,detail);textcopy(b,APP_STARTFAIL);textcopy(b+slen(b),stage);textcopy(b+slen(b),"\r\nError source: ");textcopy(b+slen(b),domain);textcopy(b+slen(b),"\r\nError code: ");diaguint(b,code);textcopy(b+slen(b),"\r\n");if(detail&&slen(detail)<400)textcopy(b+slen(b),detail);textcopy(b+slen(b),"\r\nStartup log: ");textcopy(b+slen(b),bootpath);
  err=GetStdHandle(STD_ERROR_HANDLE);if(err&&err!=INVALID_HANDLE_VALUE)WriteFile(err,b,slen(b),&n,0);
 #ifdef GUI
- if(!options.quiet)MessageBoxA(0,b,APP_TITLE,MB_OK|MB_ICONERROR);
+ if(!options.quiet){if(code==10048&&same(stage,"bind"))MessageBoxA(0,"The Lite Link listening port is already in use.\r\nClose the other server or change the port in LL.INI.\r\nSee LLSTART.LOG for details.","Lite Link - port in use",MB_OK|MB_ICONERROR);else MessageBoxA(0,b,APP_TITLE,MB_OK|MB_ICONERROR);}
 #endif
  if(peer!=INVALID_SOCKET)closesocket(peer);if(listener!=INVALID_SOCKET)closesocket(listener);if(sockets_started)WSACleanup();if(logfile!=INVALID_HANDLE_VALUE)CloseHandle(logfile);if(bootlog!=INVALID_HANDLE_VALUE)CloseHandle(bootlog);ExitProcess(2);}
 static int starts(const char*s,const char*p){while(*p)if(*s++!=*p++)return 0;return 1;}

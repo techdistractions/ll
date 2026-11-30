@@ -3,6 +3,7 @@
 extrn _diag_stage:word,_diag_arp_tx:word,_diag_arp_rx:word,_diag_rx:word,_diag_dns_tx:word,_diag_tcp_tx:word
 extrn _diag_ping_seq:word,_diag_ping_reply:word,_diag_ping_ttl:word,_diag_ping_bytes:word
 .code
+IFNDEF LLD_FULL
 DPROLOG macro
  push bp
  push bx
@@ -23,6 +24,7 @@ DEPILOG macro
  pop bp
  ret
 endm
+ENDIF
 public _diag_mac,_diag_prepare,_diag_ping
 _diag_mac proc near
  DPROLOG
@@ -33,6 +35,11 @@ _diag_mac proc near
 dm_done:
  DEPILOG
 _diag_mac endp
+IFDEF LLD_FULL
+_diag_prepare proc near
+ jmp _ll_prepare
+_diag_prepare endp
+ELSE
 _diag_prepare proc near
  DPROLOG
  mov word ptr [bx+3884],0
@@ -52,6 +59,8 @@ dp_bad:
 dp_done:
  DEPILOG
 _diag_prepare endp
+ENDIF
+
 _diag_ping proc near
  DPROLOG
  mov word ptr [bx+3884],0

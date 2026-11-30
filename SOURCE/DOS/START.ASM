@@ -7,6 +7,12 @@ bss_begin label byte
 .data
 extrn _netstate:byte
 .code
+IFDEF LLD_FULL
+extrn _lld_main:near,_ll_ui_idle:near
+.data
+extrn _lld_diag_active:word
+.code
+ELSE
 IFDEF LL_UTILITY
 extrn _ll_main:near
 ELSE
@@ -14,6 +20,7 @@ IFDEF LL_DIAGNOSTIC
 extrn _diag_main:near
 ELSE
 extrn _agent_main:near
+ENDIF
 ENDIF
 ENDIF
 public start
@@ -52,6 +59,9 @@ start:
     int 21h
     mov ax,ds
     mov es,ax
+IFDEF LLD_FULL
+    call _lld_main
+ELSE
 IFDEF LL_UTILITY
     call _ll_main
 ELSE
@@ -59,6 +69,7 @@ IFDEF LL_DIAGNOSTIC
     call _diag_main
 ELSE
     call _agent_main
+ENDIF
 ENDIF
 ENDIF
     mov ah,4ch
