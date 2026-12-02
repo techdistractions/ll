@@ -1,0 +1,9 @@
+Host-only qualification (GCC C89, AddressSanitizer + UndefinedBehaviorSanitizer)
+IRC_TEST.C: 72 assertions PASS
+IRC_UI_TEST.C: 22 assertions PASS (BIOS and transport mocked)
+Native Watcom/link/8088 runtime: NOT RUN
+Reproduce on a host with GCC (not needed on development PC):
+  gcc -x c -std=c89 -fsanitize=address,undefined TESTS/IRC_TEST.C -o irc-test
+  ./irc-test
+  gcc -x c -std=c89 -Wno-unknown-pragmas -fsanitize=address,undefined TESTS/IRC_UI_TEST.C -o irc-ui-test
+  ./irc-ui-test

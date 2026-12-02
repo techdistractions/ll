@@ -1,0 +1,28 @@
+W10 - stock DOS 2.x compatibility, initial shared runtime correction
+Baseline: W09 with W01-W08 overlays installed.
+
+START.ASM: preserve EXE loader PSP after BSS clear; expose ll_getpsp.
+LL/COMMON.C: read bounded PSP tail using saved PSP; DOS 2.x local FAT
+  create-new fallback uses AH=43h, then AH=3Ch ONLY on error 2.
+  DOS 3.x+ retains exclusive AH=5Bh. DOS 2.x fallback is non-atomic.
+LLPATH.H: use current directory on DOS <3.30; only use the executable
+  environment trailer on DOS 3.30 or newer.
+SYSTEM.ASM: use saved PSP for shell environment inspection.
+LL/TFTP.H: comment updated to match shared creation policy.
+MAKE.BAT and DOCS/TOOLCHAIN.BAT: restore current W08 JWASM-based build
+  configuration (no GNU dependency). No toolchain binaries included.
+
+Native compilation NOT performed here. No 86Box or hardware run here.
+Host-only tests: IRC UI 22, IRC parser 72, TFTP 25, close notice and
+command selectors 38, Telnet/Gopher 28, mocked creation policy 8 PASS.
+Host protocol tests do not exercise DOS services or assembler startup.
+COMMON.C and START.ASM pre-change source reconstructed and matched
+upstream Git blob hashes. New source not assembled here.
+
+Qualification: stock MS-DOS/PC DOS 2.0 and 2.11, then DOS2X.
+In the application directory put LL.INI; use plain FAT12 reference media.
+First: LLDNET /? then /NIC, /ARP 10.0.2.2 and /PING 10.0.2.2 for
+SLiRP. Then LLD /GET, LLDTEL /TELNET, LLDCHAT. Verify both new-file
+creation and refusal to overwrite an existing destination. Check
+LLDCFG, bootstrap and LLDTERM as separate compatibility cases.
+LLFS remains DOS 3.30-only (private DOS memory structures).

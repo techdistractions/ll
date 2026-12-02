@@ -1,0 +1,10 @@
+format dos
+option quiet
+option stack=4096
+option start=start
+order clname CODE clname DATA clname BSS clname STACK
+option map=OUT\LLDTEL.MAP
+name OUT\LLDTEL.EXE
+file OUT\LLDTEL.OBJ,OUT\LLTELCLI.OBJ,OUT\OWNOTICE.OBJ
+libpath '%WATCOM%\lib286\dos'
+library clibs.lib

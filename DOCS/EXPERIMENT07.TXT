@@ -1,0 +1,10 @@
+PASS RAM >64K, reclamation, forced spill suffix, cross-boundary read, RAM-only allocation refusal, disk-only mode
+PASS pixel motion, sensitivity, clipped arrow/hand/hourglass XOR restoration (single-plane host model)
+PASS full mock HTTP body -> segmented RAM -> parser -> rows and links, zero temporary I/O
+PASS frontend focus order, form stops, wrapping, auto-scroll, row pitches, paint/scroll bounds and INI roundtrip (host stubs)
+PASS RAM >64K, reclamation, forced spill suffix, cross-boundary read, RAM-only allocation refusal, disk-only mode
+PASS pixel motion, sensitivity, clipped arrow/hand/hourglass XOR restoration (single-plane host model)
+PASS full mock HTTP body -> segmented RAM -> parser -> rows and links, zero temporary I/O
+PASS frontend focus order, form stops, wrapping, auto-scroll, row pitches, paint/scroll bounds and INI roundtrip (host stubs)
+HTTP: PASS (length, chunked, EOF, redirect, truncated, ambiguous, timeout, limit, HTTPS, compression)
+WEB: PASS (paragraph gaps, headings, lists, BR, entities, wrap, whitespace, long tokens, link identity, GET forms, encoding, relative proxy links, POST rejection)

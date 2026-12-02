@@ -1,0 +1,10 @@
+W14 direct overlay, b30, 2026-12-02
+Modified SOURCE/DOS/LLTELCLI.C: command routing and terminal integration.
+Modified SOURCE/DOS/LL/TELCORE.H: ANSI terminal type and NAWS negotiation.
+Added SOURCE/DOS/LL/TELVIDEO.H, TELANSIUI.H, TERMANSI.H: native video/ANSI.
+Added SOURCE/DOS/LL/GOPHER.H, GOPHUI.H: Gopher cache, parser and browser.
+Modified TESTS/TEL_TEST.C; added TESTS/TEL_BROWSER_TEST.C, GOPHER_UI_TEST.C.
+Updated DOCS/DOS_COMMANDS.TXT; added READ_W14.TXT, W14_HOST_TEST.TXT.
+No changes to LLDCHAT, LLDNET, LLW, LL32, shared transport, MAKE or AUDIT.
+Source-only overlay. No compiled DOS binary. Existing AUDIT remains the
+single build/evidence workflow. Host tests passed; native build pending.

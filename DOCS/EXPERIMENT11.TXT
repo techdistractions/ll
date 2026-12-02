@@ -1,0 +1,11 @@
+b11 / 2026-12-03
+Changed LLDWEB.C, MAKE.BAT, AUDIT.BAT, targeted TEST/SPEED.PY and HOST/SPEED.C,
+and documentation. VBE retained behind LW_VBE; LLWEB_VBE=1 opts into it.
+Batch UI glyph writes, precompute colour runs per page row, combine normal
+text row/margins, direct blank fills and update changed scrollbar thumb pixels.
+Host model: four UI glyphs 32 -> 8 span calls; plain 10-pixel row 10 span calls;
+unchanged scrollbar no writes. These are operation counts, not hardware speed.
+Added three 78-byte local run arrays (234 bytes on the stack), no new heap or
+framebuffer allocation. Native executable sizes and XT timing not measured.
+No changes to networking, RAM cache, formatter, download logic or mail.
+User confirmed VBE functional but slow; standard VGA preferred.

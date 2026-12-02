@@ -1,0 +1,61 @@
+LITE LINK b30 W13A - LLDCHAT enhanced text geometry
+===================================================
+Incremental source overlay on W12 (W11 must also have been applied).
+Extract directly over project root, run AUDIT, return OUTPUT.ZIP.
+No new toolchain requirements, no changes to other applications or MAKE.
+
+View / Alt+V:
+  0     retain current mode at next startup (auto)
+  1     select 80x25 (EGA/VGA colour)
+  2     select 80x28 (VGA colour)
+  3     select 80x43 (EGA/VGA colour)
+  4     select 80x50 (VGA colour)
+  - / N narrow nick pane by 4 columns (minimum 12)
+  + / W widen nick pane by 4 columns (maximum 40)
+  S     save screen and pane preferences to LLCHAT.INI
+  Esc   close menu
+Mouse selection uses the same actions. F9 still saves all preferences.
+Existing LLCHAT.INI files default to SCREEN=0 and NICKWIDTH=20.
+
+Startup checks BIOS-reported text mode 2/3/7, columns, rows and page size.
+CGA and MDA retain 80x25. EGA/VGA standard colour text modes support
+selection, subject to successful BIOS geometry readback. A current OEM
+80..132-column, 25..60-row mode is accepted only if BIOS reports a
+compatible text mode and page size. Vendor-specific mode numbers and
+40-column modes are not supported in this wave. No SVGA mode-setting API.
+Monochrome buffer access remains conservatively restricted to 4 KiB.
+The original standard geometry is restored when mode selection changed
+it; page selection is restored on exit. Original screen contents and
+custom font/cursor appearance are not restored. Current compatible OEM
+geometry is retained; changing away from it is deliberately disabled.
+
+The frame buffer is 4000 bytes in baseline mode. Enhanced modes allocate
+an additional far buffer only when needed; the baseline buffer is kept
+for fallback. Returning to 80x25 releases the extra allocation. One
+variable-length allocation per logical message stores original formatted
+cells; line wrapping is recomputed when width changes, so existing text
+and colours are retained. Scroll position is clamped (not anchored to an
+exact message across width changes). Nicknames, tabs and history remain
+RAM-limited rather than having fixed record quotas.
+
+The mouse is reset and its virtual coordinate range is set to 8 units
+per text cell on both axes when starting or switching modes. Actual
+MMOUSE cursor drawing and coordinate mapping on enhanced modes need
+native qualification; no claim that MMOUSE already supports all modes.
+
+TEST RESULTS (actual Linux host simulation, GCC C89):
+  W12 baseline TUI/transport: 261 assertions PASS (before change).
+  W13A TUI/transport: 299 assertions PASS (38 new).
+  IRC parser/formatting: 72 assertions PASS.
+  W13A total: 371 assertions PASS with ASan/UBSan.
+  Native Watcom build, executable size, real BIOS, DOS 2.0 and MMOUSE:
+  NOT RUN in this environment. BIOS operations are mocked in host tests.
+
+Native incremental checks:
+  Build only; check LLDCHAT map for DGROUP/stack and actual EXE size.
+  DOS 2.0 in 86Box: 80x25 CGA/MDA, EGA 80x43, VGA 80x28/43/50.
+  Join a channel, scroll, change modes, verify colours and mouse hit tests
+  against MMOUSE /T /1. Return to 80x25 and exit; check original geometry.
+  Existing OEM 132-col modes only if available. Test low-memory fallback.
+
+W13B remains: mIRC-style menu/switchbar redesign and context menus.

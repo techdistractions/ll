@@ -1,0 +1,23 @@
+2026-12-03 | LL3R source merge audit
+Input LL3(1).7z (SHA256 below); user supplied complete current root.
+PASS: all 7 W13B IRC source/test hashes match manifest exactly.
+PASS: W14 Telnet/Gopher source manifest and new files present.
+PASS: all 9 browser-only source files byte-identical to supplied root.
+PASS: LLDWEB.C also byte-identical to delivered b11 source.
+PASS: root MAKE includes both browser builds, shared networking, copies
+      and size inventory; no parent source references or mail target.
+PASS: AUDIT includes browser maps and correct LL32 map LLSH32.MAP.
+PASS: relocated TESTS/WEB/SPEED.PY (text, GUI, optional VBE host models).
+PASS: relocated WEBTEST.C and HTTPTEST.C compiled and executed with GCC.
+PASS: no binaries, private configuration, old evidence archive or .git.
+
+Supplied historical main OUTPUT.ZIP: MAKE exit 0, 2026-12-02 20:33.
+Supplied historical web OUTPUT.ZIP: MAKE exit 0, 2026-12-03 09:12,
+LLWEB_VBE unset; LLDWEB 63784 B, LLDWEBG 67278 B. W124 elapsed() comparison
+warning present for both; no source logic change in this consolidation.
+Old audit archives not included or represented as fresh evidence.
+PASS: unified native Windows-hosted MAKE /CHECK at C:\Retro\LL3R,
+2026-12-03, exit 0, all 13 targets, fresh maps and sizes. Browser W124
+remains; UPX integrity check passed.
+PENDING: combined runtime qualification, physical XT testing, release upload.
+Input SHA256: bb87b3c073a3fb37ec6ccdcb1605bd42f6c9cfb42b072e74b816ab17ea7d7281

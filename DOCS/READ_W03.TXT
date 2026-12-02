@@ -1,0 +1,19 @@
+LITE LINK b30 W03 - DEVELOPMENT AUDIT
+
+Extract into C:\Retro\LL3 after W01 and W02.
+Run AUDIT.BAT from the checkout instead of MAKE for development builds.
+MAKE.BAT is unchanged and remains the ordinary public build entry point.
+
+AUDIT runs MAKE once and writes OUTPUT.ZIP beside MAKE.BAT, on success
+or failure. It replaces the previous OUTPUT.ZIP and returns MAKE's exit
+code after archiving. Exit code 90 indicates a failure to create the
+evidence archive; the temporary evidence directory is retained.
+
+Archive contains the consolidated AUDIT.TXT, BUILD.LOG, version header,
+and on success available current linker maps, assembler listings and
+SIZES.TXT. No source tree, executables, LL.INI, private host configuration,
+or tools are collected. No hardware or emulator tests are run.
+
+Uses Windows PowerShell Compress-Archive (no new tool installation).
+Do not publish this dev-only overlay in the public release.
+Windows batch execution and archive generation require local qualification.

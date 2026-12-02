@@ -1,0 +1,55 @@
+LITE LINK b30 W08 - DOS IRC TUI (development)
+================================================
+Extract directly over the qualified W07 tree in C:\Retro\LL3.
+Run AUDIT, return OUTPUT.ZIP. Hardware testing deferred.
+No APPLY, no changes to installed tools or shared TOOLCHAIN.BAT.
+
+LLDCHAT.EXE is a standalone 8086 DOS IRC client. LLD, LLDNET,
+LLDTEL, LLW, LL32 and their network source remain unchanged.
+Use existing LL.INI. No server-side bridge is required for plain IRC.
+  LLDCHAT
+  LLDCHAT /CONNECT irc.example.net MyNick 6667
+  LLDCHAT /?
+Default TCP port 6667. Plain IRC only: no TLS, SASL, auto login or
+IRCv3 negotiation. Only use servers permitting unencrypted IRC.
+
+80x25 colour or monochrome text, VBDOS-style menu/actions, status tab
+and up to three simultaneous channel/private-message tabs. Each tab
+has 32 wrapped lines of scrollback and up to 24 displayed nicknames.
+Nickname list is intentionally bounded; not a complete roster for large
+channels. No DCC, file transfer, scripts, reconnect or persistent logs.
+Standard IRC line length <=510 bytes before CRLF; oversize lines dropped.
+JOIN/PART/NICK/QUIT/KICK/NAMES, PRIVMSG, NOTICE, CTCP ACTION, PING/PONG
+and raw IRC commands. No IRCv3 capabilities negotiated. Nickname status
+prefixes shown from NAMES; live MODE updates not implemented yet.
+
+KEYBOARD AND MOUSE
+F1 help; F2 connect; F3 join; F4 message; F5 next tab; F6 colour picker;
+F7 part/close; F8 disconnect; F10 exit. Alt+1..4 select tabs, Tab cycles.
+Alt+F/S/C/O/H open menu/action; F-key shortcuts select actions.
+PgUp/PgDn scroll chat; Up/Down scroll nick list; Left/Right, Home/End,
+Delete and Backspace edit input. ESC closes menu or clears input.
+Mouse (if installed): click menus, tabs, nicknames, colour picker,
+chat divider to page scroll, nick header/footer to scroll list.
+The client changes to 80-column text mode and restores the original
+BIOS mode on exit (screen contents are not saved/restored).
+
+FORMATTING
+Ctrl+K inserts IRC colour (03h) then type NN[,NN]; F6 picks 00..15.
+Ctrl+B bold; Ctrl+O reset; Ctrl+R reverse; Ctrl+U underline;
+Ctrl+T italic; Ctrl+S strike; Ctrl+P monospace; Ctrl+G RGB (04h),
+then enter RRGGBB[,RRGGBB]. Control characters shown as inverse
+letters in the input field, rendered as attributes in chat output.
+Classic 16 foreground colours, approximated extended 16..98, 99 reset,
+RGB nearest DOS palette; bright backgrounds reduced to 8 colours so
+original CGA blink bits are not set. MDA approximates via intensity.
+Bold/reverse attributes; italic/underline/strike approximated by intensity;
+monospace native text mode. No ANSI escape execution from incoming data.
+
+STATUS
+Host tests exercise wire parser, formatting, mocked connection lifecycle,
+UI logic and mouse coordinates. Native BIOS and TCP are not exercised.
+Native Watcom build, size and actual 8088/DOS, CGA/MDA, mouse, RS2WiFi,
+Ethernet and real IRC server qualification are pending. Modem open/pull
+can block until the existing transport timeout. No hardware test required
+until implementation phase complete.

@@ -1,0 +1,8 @@
+b10 / 2026-12-03
+Changed LLDWEB.C, frontend test harness and audit/handover docs.
+Automatic graphics detection; manual banked VBE 100h/101h modes; 640-byte scan
+buffer; cached BIOS bank window; byte access for 8-bit ISA. Standard VGA remains
+default. No measured speed or native size claim.
+Incremental URL edit and rectangular download modal, progress/cancel/OK. Page
+cache and underlying network unchanged. Host tests passed (see TEST.LOG named
+EXPERIMENT10_TEST.LOG). Native qualification outstanding.

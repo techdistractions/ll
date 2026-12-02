@@ -1,0 +1,2 @@
+PASS: 8 close-notice cases, 30 command selector cases
+Host GCC test only; not a native DOS build or hardware result.

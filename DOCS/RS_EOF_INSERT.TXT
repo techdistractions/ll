@@ -1,0 +1,3 @@
+/* ATX1 identifies the socket in a NO CARRIER event. Only a complete,
+ * matching notice at an ATF3 header boundary can indicate remote EOF. */
+static int rs_close_notice(char*s,u16 expected){const char*t="NO CARRIER ";u16 id;while(*t){if(*s++!=*t++)return 0;}return rs_field(&s,&id)&&!*s&&id==expected&&id!=0;}

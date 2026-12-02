@@ -4,6 +4,7 @@
 .data
 supkey db 'AUSUP=1',0
 .code
+extrn _ll_getpsp:near
 public _dos_supervised
 _dos_supervised proc near
  push bx
@@ -12,9 +13,9 @@ _dos_supervised proc near
  push si
  push di
  push es
- mov ah,62h
- int 21h
- mov es,bx
+ ; START.ASM saved the loader PSP; no DOS 3.x service is required.
+ call _ll_getpsp
+ mov es,ax
  mov ax,es:[2ch]
  or ax,ax
  jz absent

@@ -31,6 +31,11 @@ static int rs_util_open(void){int r;if(!rs_hostname(host)){say("Invalid modem ho
 static int util_open(void){return nictype==3?rs_util_open():net_open();}
 static int util_send(const void*p,unsigned n){return nictype==3?rs_send(p,n):net_send(p,n);}
 static int util_recv(void*p,unsigned n){return nictype==3?rs_recv(p,n):net_recv(p,n);}
+/* Stream consumers need to distinguish idle, EOF and failure. Preserve the
+ * original util_recv contract for all existing HTTP/AUAT consumers. */
+#ifdef LLD_FULL
+static int util_stream_recv(void*p,unsigned n){int r=util_recv(p,n);if(r>=0)return r;if(nictype==3)return rs_eof&&!rs_fault?-1:-2;return !word(3884)&&word(3856)==4?-1:-2;}
+#endif
 static void util_close(void){if(nictype==3)rs_util_close();else net_close();}
 /* Read a one-line ATI response completely before any DOS output. */
 static int rs_query(const char*cmd,char*out){unsigned i;int got=0;rs_phase=cmd;out[0]=0;if(rs_text(cmd)||rs_tx(13))return 0;for(i=0;i<8;i++){if(rs_readline())return 0;if(!rs_line[0]||eq(rs_line,cmd))continue;if(eq(rs_line,"OK"))return got;if(eq(rs_line,"ERROR")||eq(rs_line,"NO CARRIER")||got){rs_error(806);return 0;}cp(out,rs_line);got=1;}rs_error(806);return 0;}

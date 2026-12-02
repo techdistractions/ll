@@ -1,0 +1,36 @@
+LL b30 W13A R3 - 8088 IRC input performance
+===========================================
+Base: W13A R2. Extract over the existing LL3 tree and run AUDIT.
+Replace only LLDCHAT.EXE on the DOS test disk after a successful build.
+No changes to the transport, DOS API, build scripts or other utilities.
+
+Cause: editing the input set the same dirty bit as received IRC messages.
+Each keystroke rebuilt the transcript, roster, tabs and all screen fields,
+then copied the entire video shadow to VRAM. Cursor-only keys did likewise.
+
+Changes:
+- Separate full-screen, input and settings-field invalidation.
+- Input shadow tracks earliest edited character and previous viewport.
+- A normal append copies one 16-bit video cell; cursor-only moves within
+  the visible field copy zero. Longer edits copy only the changed span.
+- Screen scrolling or resizing invalidates the appropriate larger region.
+- Full repaint uses contiguous row writes for fields and history.
+- Keyboard batches (maximum eight BIOS key events) paint before polling
+  transport, maintaining bounded fairness. Idle draw returns immediately.
+- Mouse is hidden around actual video writes, not cursor-only edits.
+- Settings field editing paints only its 34-cell field.
+
+Validation: GCC C89 with address and undefined-behaviour sanitizers:
+72 parser assertions and 316 UI/transport assertions passed (17 new).
+Measured simulated VRAM words: ordinary append 2000 -> 1 on 80x25;
+cursor movement within viewport -> 0; idle -> 0. This is a count of
+video words, NOT a measured 2000x runtime speedup.
+Native Watcom assembly/compiler acceptance and actual XT speed unverified.
+Network sends and receives still execute synchronously; this wave does
+not claim to eliminate latency caused by the modem or a busy network.
+
+Targeted DOS qualification: type at the prompt before and after joining a
+busy channel, move cursor, insert/delete midline, hold a repeat key, scroll
+long input, exercise colours and F9, then repeat with MMOUSE and 80x50.
+If typing remains sluggish only while connected, isolate receive-poll and
+send latency next rather than modifying the common stack speculatively.

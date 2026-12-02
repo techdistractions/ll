@@ -1,0 +1,37 @@
+LL3R - LITE LINK 0.0.30 RELEASE CANDIDATE
+========================================
+Authoritative input: LL3(1).7z (user's current root, W13B/W14 + WEBMAIL b11).
+Extract the source archive directly into a NEW empty C:\Retro\LL3R directory.
+Do not overwrite C:\Retro\LL3; that original retains mail experiments.
+
+  cd /d C:\Retro\LL3R
+  set LLWEB_VBE=
+  MAKE /CHECK
+
+Expected: 13 fresh executables/COMs in DIST, all eight DOS programs
+in DIST\LLD, LLFS, LLW, LL32 and two emergency bootstrap programs.
+The combined audit has passed; do not rebuild merely to publish.
+Preserve root OUTPUT.ZIP. Check fresh DIST\SIZES.TXT.
+If previous compilation or other qualified tests passed, do not rerun
+unrelated runtime regressions; the combined build is the new gate.
+Check relocated browsers launch (use existing LL.INI in current folder
+on DOS 2.x) and the DOS 2 HTTP paths on reference hardware as needed.
+The default build must omit VBE and mail. Confirm no LLDMAIL executable.
+Preserve visual captures in evidence when performing visual qualification.
+
+GitHub: techdistractions/ll. Published baseline is 0.0.29; retain existing
+0.0.30 source version. This package has no .git, private LL.INI, generated
+OUT/DIST, old OUTPUT.ZIP, disk image, mouse-driver binary or mail sources.
+Use existing repository history or a clean clone to stage the source
+changes; do not initialise unrelated history or force-push. Review diff,
+commit, then publish 0.0.30 as prerelease after the merged audit (now passed).
+Do not commit OUTPUT.ZIP or generated binaries into source repository.
+Build the distribution from the new tree; use a clean DIST for release.
+No changes made to remote GitHub by this merge. Publication uses a
+clean clone and the audited DIST, not the older LL3 binaries.
+
+Existing source bytes retained, except build scripts and documentation.
+Browser sources moved to SOURCE/DOS and SOURCE/SHARED. Tests under
+TESTS/WEB; optional host tests require GCC/Python only, not part of MAKE.
+Old mixed mail test excluded. See RELEASE_NOTES.TXT, MERGE_AUDIT.TXT,
+DOS_COMMANDS.TXT and WEB_B11_HISTORY.TXT (historical paths only).

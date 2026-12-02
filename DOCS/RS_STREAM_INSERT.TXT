@@ -1,0 +1,5 @@
+/* Stream consumers need to distinguish idle, EOF and failure. Preserve the
+ * original util_recv contract for all existing HTTP/AUAT consumers. */
+#ifdef LLD_FULL
+static int util_stream_recv(void*p,unsigned n){int r=util_recv(p,n);if(r>=0)return r;if(nictype==3)return rs_eof&&!rs_fault?-1:-2;return !word(3884)&&word(3856)==4?-1:-2;}
+#endif

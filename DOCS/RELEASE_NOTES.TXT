@@ -1,0 +1,52 @@
+LITE LINK 0.0.30 - PRE-RELEASE
+====================================
+2026-12-03 | Compared with published 0.0.29
+
+DOS 2.x support
+  Shared DOS startup preserves the loader PSP; command parsing no
+  longer requires DOS 3.x AH=62h. Configuration uses the current
+  directory before DOS 3.30. Local FAT new-file creation has a DOS 2.x
+  fallback (not atomic). Standalone network tools and HTTP transfers
+  target DOS 2.x; browser code also targets DOS 2.x/8088.
+  LLD interactive file manager still requires DOS 3.3+.
+  LLFS still requires actual DOS 3.30. Not all tools are DOS 2 qualified.
+
+New and changed DOS applications
+  LLD: file transfer shell, HTTP GET/PUT; legacy bare verbs accepted.
+  LLDNET: standalone diagnostics, ping/ARP, TCP, time, Finger, WHOIS
+    and native Ethernet TFTP. Modem time and Ethernet-only commands
+    retain their existing limitations. RS2WiFi remote-close handling.
+  LLDTEL W14: basic ANSI Telnet, raw Telnet, interactive Gopher,
+    Gopher search and downloads. Plain TCP only.
+  LLDCHAT W13B: IRC TUI with QBasic-style menus, theme profiles,
+    channel list browser, dynamic tabs/history/roster, logging,
+    keyboard and mouse navigation and XT input optimisations.
+  LLDWEB b11: genuine text-mode HTTP browser, monochrome /MONO,
+    /MONOPLAIN, colour and supported high-row 80-column modes.
+  LLDWEBG b11: graphical HTTP browser, auto-detection, CGA, Hercules,
+    EGA and VGA. VBE excluded by default after slow experimental results.
+  Both browsers: direct Lite Link transport, inline link formatting,
+    word wrap, basic GET forms, RAM-first cache, selectable disk fallback,
+    mouse/keyboard navigation, settings, F8 RAM/timing statistics,
+    and modal file downloads with destination free-space protection.
+  No TLS, JavaScript, full CSS or EMS. Use trusted networks/servers.
+
+Build and scope
+  Single MAKE builds thirteen DOS/Win16/Win32 executables. Single AUDIT
+  (MAKE /CHECK) collects fresh build logs/maps/listings/sizes in OUTPUT.ZIP.
+  Existing Watcom/JWasm toolchain; GNU binutils no longer required.
+  Win16 and Win32 retained. Mail intentionally excluded; future work.
+  Existing source license and third-party notices retained.
+
+Qualification
+  Supplied LL3 archive: W13B IRC source/test hashes match its manifest;
+  W14 Telnet/Gopher sources present. b11 browser source matches the
+  delivered b11 overlay. Supplied main audit and standalone web audit
+  report successful separate builds. These pre-merge results are separate from the combined build. Browser audit reported W124 at
+  elapsed() (unsigned clock comparison always false), left unchanged.
+  Relocated host browser speed, parser and HTTP tests pass in merged
+  tree. Unified Windows-hosted MAKE /CHECK passed on 2026-12-03 at
+  C:\Retro\LL3R (exit 0); all 13 targets built. W124 remains in both
+  browser builds; UPX integrity test passed. Combined runtime testing,
+  physical video, download, timing and full DOS 2 compatibility are
+  not universally qualified. Publish as a pre-release.

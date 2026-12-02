@@ -1,0 +1,20 @@
+Lite Link b30 W05 - DOS target split (development overlay)
+Extract over C:\Retro\LL3 after W01-W04. Run AUDIT and return OUTPUT.ZIP.
+No tool installs, external path changes, APPLY or hardware testing.
+
+LLD.EXE: shell, /GET and /PUT (bare legacy forms still accepted).
+LLDNET.EXE: /NIC, /TIME, /NTP, /DIAG, /PING, /ARP, /TCP, /MAC,
+/LOOP, /PROBE, /INFO, /WIFI, /SPEED, /GET (diagnostic), /FINGER, /WHOIS.
+LLDTERM.COM: standalone terminal. Use LLDTERM 2 9600; no duplicated EXE terminal.
+LLDCFG, LLFS and bootstrap utilities stay independent. Same LL.INI.
+LLW and LL32 source, command lines and interfaces are untouched.
+Existing backend limitations remain: RS2WiFi has no qualified ICMP/ARP;
+RS2WiFi TIME uses modem clock; /SPEED is modem-specific; Ethernet
+/GET diagnostic may optionally save a file; modem diagnostic GET cannot.
+TFTP, Telnet/Gopher, chat, WireChat and mail are later implementation work.
+
+Baseline: W04 LLD 72392 bytes, LLDTERM 1121 bytes. No new size claim until
+Watcom links both targets. Two network executables duplicate the required
+transport at link time, so combined installed disk footprint may increase;
+users can install only the executable(s) required. No resident dependency.
+Native Watcom compile and hardware qualification outstanding.

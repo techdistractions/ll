@@ -1,4 +1,4 @@
-LITE LINK 0.0.29
+LITE LINK 0.0.30
 ================
 
 Lite Link is a small networking suite for DOS and early Windows PCs.
@@ -16,7 +16,12 @@ CRC32 detects accidental corruption only.
 -------------------
 
 LL32\LL32.EXE    Windows host (32-bit executable; modern Windows)
-LLD\LLD.EXE      DOS file manager and command-line network tools
+LLD\LLD.EXE      DOS file manager and HTTP transfer tools
+LLD\LLDNET.EXE   DOS network diagnostics and protocol utilities
+LLD\LLDTEL.EXE   DOS Telnet and Gopher client
+LLD\LLDCHAT.EXE  DOS IRC client
+LLD\LLDWEB.EXE   DOS text-mode web browser
+LLD\LLDWEBG.EXE  DOS graphical web browser
 LLW\LLW.EXE      Windows 1.x, 2.x and 3.x client (Win16)
 LLD\LLDCFG.EXE   DOS offline client configuration editor
 LLD\LLDTERM.COM  Small DOS RS2WiFi terminal
@@ -24,13 +29,21 @@ LLFS\LLFS.EXE    Experimental DOS network drive, Ethernet only
 BOOT\WIFI\LLDBOOTW.COM  Emergency RS2WiFi file downloader
 BOOT\ETH\LLDBOOTE.EXE  Emergency native Ethernet file downloader
 CONFIG\*.INI     Commented client configuration templates
-SIZES.TXT       Exact executable sizes and checksums (binary ZIP)
+SIZES.TXT       Exact executable sizes (local build)
+DOS_COMMANDS.TXT  Current DOS commands
+RELEASE_NOTES.TXT Changes and qualification status
 
-DOS clients target 8086/8088. Use DOS 3.30 or later for the full DOS
-suite; LLDBOOTW is designed for DOS 2+. LLW targets Windows 1.01,
+DOS clients target 8086/8088. DOS 2.x support is an important new
+target for standalone network utilities, HTTP transfers and browsers.
+On DOS below 3.30, keep LL.INI in the current directory. The LLD
+interactive shell requires DOS 3.3+; LLFS requires actual DOS 3.30.
+DOS 2.x compatibility is not fully qualified across all tools.
+LLW targets Windows 1.01,
 2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
 not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental.
+machine. The current release is experimental (0.0.30 pre-release).
+All 13 targets built in the consolidated audit on 2026-12-03.
+Combined runtime qualification is still outstanding.
 
 2. QUICK START: WINDOWS HOST
 ----------------------------
@@ -56,7 +69,7 @@ AUMGR.LOG; LLSTART.LOG reports startup problems.
 -------------------------
 
 Choose one of these files from CONFIG and copy it as LL.INI beside
-LLD.EXE, LLW.EXE or LLFS.EXE:
+LLD.EXE, LLW.EXE or LLFS.EXE (on DOS 2.x use the current directory):
 
   RS2WIFI.INI  Serial Wi-Fi modem, configured and connected to Wi-Fi.
   PICOMEM.INI  PicoMEM NE2000 emulation.
@@ -101,17 +114,43 @@ LLD (DOS)
     LLD GET http://192.168.1.8:8000/TEST.TXT TEST.TXT
     LLD GET http://192.168.1.8:8000/TEST.TXT TEST.TXT /CRC32=1234ABCD
     LLD PUT TEST.TXT http://192.168.1.8:8000/TEST.TXT
-    LLD TIME /CHECK
-    LLD TIME /SET
-    LLD NIC
-    LLD DIAG
-    LLD TERM 2 9600
+    LLDNET /TIME /CHECK
+    LLDNET /TIME /SET
+    LLDNET /NIC
+    LLDNET /DIAG
+    LLDTERM 2 9600
 
   Replace example addresses and CRC32 with real values. GET requires a
   new output filename. PUT requires uploads enabled on the host. Only
   HTTP, not HTTPS, is implemented. Exit other networking programs first.
   Batch jobs can use IF ERRORLEVEL 1 GOTO FAILED (nonzero = failure;
   detailed error codes vary by command). TIME /SET changes the DOS clock.
+
+LLDNET / LLDTEL / LLDCHAT (DOS)
+  Run LLDNET /? for diagnostics and protocol commands (Finger, WHOIS,
+  Ethernet TFTP, TCP, ping and time). LLDTEL /TELNET HOST [PORT] opens
+  a basic ANSI terminal; LLDTEL /GOPHER HOST opens a menu browser.
+  LLDCHAT /CONNECT HOST NICK [PORT] opens IRC. F10 opens its menu;
+  F9 Settings, Alt+L channel list, /LOG ON enables logging.
+  See DOS_COMMANDS.TXT and DOCS/W13B_IRC_INTERFACE.TXT in source.
+
+LLDWEB / LLDWEBG (DOS, experimental HTTP browsers)
+  LLDWEB /MONO http://frogfind.com/
+  LLDWEB /MONOPLAIN /25 http://frogfind.com/
+  LLDWEB /COLOR /50 http://frogfind.com/
+  LLDWEBG /VGA http://frogfind.com/
+  LLDWEBG http://frogfind.com/  (automatic graphics detection)
+  Text: /25, /28, /43, /50 where supported; /MONOPLAIN uses one
+  attribute. Graphics: /CGA, /HERC, /EGA, /VGA or /AUTO.
+  Tab/Shift+Tab and Enter navigate links; optional DOS mouse driver.
+  Alt or Ctrl+B/N/O/R/S/U/Q selects Back/Next/Open/Reload/Search/
+  Setup/Quit. F7 Settings, F8 cache/timing diagnostics. RAM-first
+  cache uses available conventional memory; EMS is not supported.
+  HTML and HTTP GET forms only (no TLS, JavaScript, full CSS or
+  inline images). Download dialog checks local space and uses new
+  DOS filenames. Use trusted servers and do not run untrusted files.
+  Network settings come from LL.INI. Browser preferences are stored
+  in LLDWEB.INI or LLDWEBG.INI in the current directory.
 
 LLW (Win16)
   Start LLW.EXE from Windows with LL.INI beside it. The shell attempts

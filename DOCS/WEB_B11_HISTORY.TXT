@@ -1,0 +1,34 @@
+WEBMAIL b11: extract over C:\Retro\LL3\WEBMAIL; retain parent LL3 SOURCE tree.
+MAKE /CHECK produces OUTPUT.ZIP; return it even if build fails. Source only.
+Baseline b10: VBE worked in user 86Box test, but was very slow. Standard VGA
+remains default. No physical XT timing or native executable sizes available.
+
+Targeted native qualification (do not rerun passed, unrelated functions):
+1. Retain b10 LLDWEBG.EXE and its size before replacing it. MAKE /CHECK builds
+   standard LLDWEBG without VBE. Confirm /? lists AUTO, CGA, HERC, EGA, VGA.
+   AUTO and all standard modes retain b10 detection behavior.
+2. Run b10 and b11 with the same local INLINE.HTM and LAYOUT.HTM in /VGA.
+   Compare F8 first-draw milliseconds; repeat with a large cached HTML page.
+   Compare one-line scrolling, page jumps, Tab highlighting and dark/light
+   themes. Look for stale scrollbar thumb pixels after moving in both directions.
+   Check /EGA and monochrome /CGA /HERC rendering on impacted drawing paths.
+   Capture NOWBAT screenshots or DOSBox-X AVI for relevant visual proof if
+   available. Native timing and rendering remain unqualified.
+3. Optional VBE: use SET LLWEB_VBE=1 before MAKE /CHECK to restore /VBE and
+   /VBE400 in LLDWEBG.EXE. Save the standard EXE/OUTPUT.ZIP separately first
+   if comparing sizes. SET LLWEB_VBE= clears the override. No automatic VBE.
+   Packed-pixel blitting remains experimental; no claim that VBE is faster.
+4. Compare actual LLDWEBG sizes in fresh audit evidence. The 2 KiB VBE growth
+   target has not been established. F8 measurements use the existing timer.
+
+Changes: batch UI strings by scanline; compute page style/selection runs once
+per row; coalesce ordinary text and margins to one span per scanline; fast
+blank row fills; scrollbar draws only changed thumb pixels and skips identical
+thumb positions. Existing hardware-latch scroll copy remains untouched.
+Text browser only changes build label; networking, parser, mail, download
+management and RAM cache unchanged. No unrelated regression tests repeated.
+Host checks: python TEST/SPEED.PY (GCC required); see EXPERIMENT11_TEST.LOG.
+Four-plane reference for glyphs and page spans, single-aperture scrollbar
+model for address and delta equivalence. These do not validate ISA timings,
+Watcom code generation or real VGA plane writes. Native audit captures fresh
+build logs, map files and sizes, not automatically emulator screenshots.

@@ -1,0 +1,50 @@
+LITE LINK DOS COMMANDS - 0.0.30 release candidate
+================================
+Current commands; use the program help for details.
+LLD [/SHELL]                      Two-pane file transfer shell
+LLD /GET URL NEWFILE [/CRC32=hex]  HTTP download (legacy GET also accepted)
+LLD /PUT FILE URL                  HTTP upload (legacy PUT also accepted)
+LLDNET /?                         Network utility help
+LLDNET /NIC                       Adapter initialization/status
+LLDNET /TIME [/CHECK|/SET]         Clock check or set (/NTP alias)
+LLDNET /PING host                  Ethernet ICMP echo
+LLDNET /ARP host                   Ethernet route/ARP diagnostic
+LLDNET /TCP host port              TCP connectivity
+LLDNET /MAC | /LOOP                Adapter diagnostics
+LLDNET /PROBE [/SAVE]              RS2WiFi probe (SAVE updates LL.INI)
+LLDNET /INFO | /WIFI               RS2WiFi information
+LLDNET /SPEED url                  RS2WiFi HTTP throughput check
+LLDNET /GET url [file]             HTTP diagnostic (file on Ethernet only)
+LLDNET /FINGER [USER]@HOST [PORT]   Finger (default port 79)
+LLDNET /WHOIS QUERY [SERVER [PORT]] WHOIS (default whois.iana.org:43)
+LLDNET /TFTP GET HOST REMOTE [LOCAL [PORT]]  Native Ethernet, octet
+LLDNET /TFTP PUT HOST LOCAL [REMOTE [PORT]]  Native Ethernet, octet
+LLDNET /DIAG [command]             Legacy diagnostic verb grouping
+LLDTEL /TELNET HOST [PORT]         Basic ANSI terminal, F10 disconnect
+LLDTEL /TELNETRAW HOST [PORT]      Original plain NVT terminal
+LLDTEL /GOPHER HOST [SELECTOR [PORT]]  Interactive menu browser
+LLDTEL /GOPHERRAW HOST [SELECTOR [PORT]] Raw text/menu output
+LLDTEL /GOPHERGET HOST SELECTOR NEWFILE [PORT]  Binary download
+LLDCHAT [/CONNECT HOST NICK [PORT]] DOS IRC TUI; F9 Settings, /? help
+  /NICK nickname, /JOIN #channel [key], /LOG ON|OFF|SPLIT|SINGLE, /QUERY, /MSG
+  Dynamic tabs, roster and history; see DOCS/READ_W13A.TXT.
+  F10 menu, Alt+V View: screen modes, nick pane width, theme profiles.
+  /LIST [filter] new channel list; Alt+L browse; Enter join; R refresh.
+  F5 or Ctrl+Left/Right switches chat; Alt+O/F9 settings.
+  See DOCS/W13B_IRC_INTERFACE.TXT for theme and menu controls.
+  See DOCS/READ_W13A.TXT for adapter and geometry restrictions.
+LLDWEB [/MONO|/MONOPLAIN|/COLOR] [/25|/28|/43|/50] [URL|HTMLFILE]
+LLDWEBG [/AUTO|/CGA|/HERC|/EGA|/VGA] [URL|HTMLFILE]
+  HTTP only. Tab/Shift+Tab links, Enter opens, F7 Setup, F8 RAM/timings.
+  Alt/Ctrl+B/N/O/R/S/U/Q: Back/Next/Open/Reload/Search/Setup/Quit.
+  DOS 2.x: keep LL.INI in current directory. LLD shell needs DOS 3.3+.
+LLDTERM [COM] [BAUD]               Standalone small serial terminal
+LLDCFG                             Offline configuration editor
+LLFS                              Experimental remote file system
+All LLD/LLDNET commands use ERRORLEVEL 0 for success, nonzero for failure.
+Exit other network applications before using the adapter. Use LL.INI.
+RS2WiFi does not provide qualified ICMP/ARP/loopback support.
+RS2WiFi time is sampled from the modem clock, not independently verified NTP.
+Finger and WHOIS use plain TCP; not encrypted. Do not send secrets.
+TFTP uses UDP, default port 69; RS2WiFi TFTP is not implemented.
+LLW remains unchanged; its existing command-line interfaces remain available.

@@ -1,32 +1,51 @@
-BUILDING LITE LINK 0.0.29
+BUILDING LITE LINK 0.0.30
 ========================
 
-Install Open Watcom (Windows-hosted tools, with DOS and Windows SDK
-headers and libraries) and GNU binutils with i386 ELF support. Set the
-WATCOM environment variable to the Open Watcom directory. MAKE finds
-BINNT64 or BINNT, or use OWBIN to specify the tools folder explicitly.
-Use an ELF-capable GNU i386 binutils build, not a PE-only MinGW build.
-GNU as.exe and ld.exe must be on PATH (or set GAS and GLD to full paths).
-UPX is optional; if on PATH it attempts 8086-compatible packing of the
-Ethernet bootstrapper, retaining an unpacked build if packing fails.
+Windows host tools: Open Watcom (with DOS/Windows headers and libraries)
+and JWasm (8086, flat binary output). GNU binutils is NOT required.
+UPX is optional for the Ethernet bootstrapper.
 
-From a Windows command prompt in the source checkout:
+Development PC defaults:
+  C:\Retro\DosBox-X\CDrive\TOOLS\Owatcom
+  C:\Retro\DosBox-X\CDrive\TOOLS\HOST\JWASM.EXE
+  C:\Retro\DosBox-X\CDrive\TOOLS\JWASM.EXE (fallback)
 
-    MAKE
+MAKE reads the permanent shared TOOLCHAIN.BAT under the static TOOLS
+folder, if present. The checked-in DOCS\TOOLCHAIN.BAT fills unset paths.
+Existing environment overrides WATCOM, OWBIN, JWASM_EXE and UPX_EXE work.
+MAKE migrates the old path settings and clears JWASM and UPX option
+variables in its local environment before invoking those programs.
+The COM build requires fresh listings with zero errors and bounded sizes.
+Other machines can set LLTOOLS to their static tool directory. No build
+step installs, relocates or copies a compiler or assembler.
 
-This builds all eight executables into DIST, including LL32. OUT is
-scratch space created during compilation, not part of the source tree.
-The source export contains the prepared Win16 shared headers and ACK
-transport code used in this release, rather than developer patch scripts.
-The two COM programs are assembled from source, not prebuilt blobs.
-The Win32 executable is a 32-bit target, regardless of the build PC.
-MAKE stops on a failed build command; no audit or emulator is needed.
-It does not build a firmware image or install a compiler. Native hardware
-compatibility and successful compilation are separate questions.
+To persist the default toolchain on the development PC (once only):
+  if not exist "C:\Retro\DosBox-X\CDrive\TOOLS\TOOLCHAIN.BAT" copy DOCS\TOOLCHAIN.BAT "C:\Retro\DosBox-X\CDrive\TOOLS\TOOLCHAIN.BAT"
+
+From the source checkout:
+  MAKE
+  MAKE /CHECK   (build once and collect fresh OUTPUT.ZIP)
+
+All thirteen executables are built into DIST. OUT is compiler scratch space.
+LLDBOOTW.COM and LLDTERM.COM now build directly from their MASM-compatible
+.ASM source using JWasm -bin. The old .S sources remain as b29 references;
+they are not used by MAKE. No translation scripts or prebuilt COM binaries
+are required. The COM sources retain .8086 and PSP:0100h layout.
+
+LLD links the shell and HTTP transfer tools; LLDNET links diagnostics,
+NTP, TCP lookups and native TFTP independently. LLDTEL links TCP-only
+Telnet and Gopher independently; LLDCHAT links the IRC TUI.
+LLDWEB and LLDWEBG share the HTTP/HTML sources and direct native
+transport. Standard builds omit experimental VBE; set LLWEB_VBE=1
+only for local experiments, then clear it before release. Mail is
+not included. Watcom commands for the other targets
+are unchanged. UPX remains optional. Build failure reports a
+specific missing path or the tool output and returns nonzero ERRORLEVEL.
+Native hardware qualification is separate from successful compilation.
 
 Open Watcom: https://github.com/open-watcom/open-watcom-v2
-GNU binutils: https://www.gnu.org/software/binutils/
+JWasm: https://github.com/Baron-von-Riedesel/JWasm
 UPX: https://upx.github.io/
 
-Read README.TXT for runtime configuration and limitations. The build
-uses the supplied host template, never your private configuration.
+See README.TXT for runtime configuration and limitations. The build uses
+the supplied host template, never your private configuration.

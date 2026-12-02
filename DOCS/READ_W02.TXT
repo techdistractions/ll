@@ -1,0 +1,43 @@
+LITE LINK b30 W02 - RESTORE NATIVE DEVELOPMENT TOOLCHAIN
+=====================================================
+Prerequisite: b29 Git checkout with b30 W01 direct overlay already applied.
+Extract this ZIP directly into C:\Retro\LL3; overwrite when prompted.
+Run MAKE from that directory. No APPLY script. No GNU binutils dependency.
+No tooling is copied or installed. No repository commit or release.
+
+Changes:
+  MAKE.BAT - existing Watcom build preserved; use JWasm -bin for two COMs;
+    load optional permanent TOOLCHAIN.BAT and report exact missing paths.
+  DOCS\TOOLCHAIN.BAT - portable shared static tool-path configuration;
+    see BUILD.TXT for one-time installation of this text config only.
+  SOURCE\DOS\BOOT\LLDBOOTW.ASM - source port of LLDBOOTW.S.
+  SOURCE\DOS\LLDTERM.ASM - source port of LLDTERM.S.
+  BUILD.TXT - toolchain instructions, no GNU requirement.
+
+W01 networking files are not changed. Existing .S source files remain in
+Git as b29 references and are not assembled by MAKE. New ASM source has
+explicit 8086 target, operand sizes, prefixed labels, MASM data and repeat
+syntax, and trailing undefined buffer storage (not included in BIN file).
+Only displayed build version changes from 0.0.29 to 0.0.30. Branch encoding
+and buffer addresses may differ with JWasm; no functional change intended.
+
+Qualification performed on server:
+  Original LLDBOOTW.S Git blob c15a45cd6cfa4941599572120993f172259bba53 verified.
+  Original LLDTERM.S Git blob 6464da101a15ad8731681b92e63e7e1cd76fd0b2 verified.
+  Original MAKE.BAT Git blob b5f72e618bd58a5d0e0936919ce3d3a12e200174 verified.
+  Reverse translation of both generated ASM sources, reassembled with the
+  reference GNU toolchain, byte-identical to the version-adjusted originals:
+    LLDBOOTW.COM 3324 bytes
+    LLDTERM.COM  1123 bytes
+  This establishes preservation of source instructions and data only, not
+  JWasm binary equivalence. JWasm and Watcom are not installed in the server
+  build container. Local assembly/link, size measurement, and XT operation
+  remain unqualified. Do not claim the b30 build passed until MAKE succeeds.
+
+JWasm documentation: Binary Output Format, section 6.6 (undefined bytes
+at end of BIN output omitted):
+https://baron-von-riedesel.github.io/JWasm/Html/Manual.html
+
+Next: run MAKE on the development PC. If successful, capture OUT listings
+and DIST\SIZES.TXT; compare COM footprints and test the changed utilities
+only. Then resume b30 W01 RS2WiFi EOF / FINGER / WHOIS qualification.

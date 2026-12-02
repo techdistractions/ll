@@ -19,15 +19,23 @@ static int op(const char*);static int rd(int,void*,unsigned);static int wr(int,c
 #pragma aux rd="mov ah,3fh" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
 #pragma aux wr="mov ah,40h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
 #pragma aux cl="mov ah,3eh" "int 21h" "sbb ax,ax" parm [bx] value [ax] modify [ax];
-#pragma aux create="mov ax,5b00h" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
+static int create_new(const char*),create_legacy(const char*),file_attr_status(const char*);
+#pragma aux create_new="mov ax,5b00h" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
+#pragma aux create_legacy="mov ah,3ch" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
+/* Return 0 on an existing directory entry (even read-only/hidden), or the DOS error. */
+#pragma aux file_attr_status="mov ax,4300h" "int 21h" "jc short L" "xor ax,ax" "L:" parm [dx] value [ax] modify [ax cx];
 static int logopen(const char*);
 #pragma aux logopen="mov ax,3d02h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax];
 #pragma aux seekend="mov ax,4202h" "xor cx,cx" "xor dx,dx" "int 21h" parm [bx] modify [ax cx dx];
 #pragma aux del="mov ah,41h" "int 21h" parm [dx] modify [ax];
 #pragma aux pin="in al,dx" parm [dx] value [al];
 #pragma aux pout="out dx,al" parm [dx] [al];
-/* PSP segment is the word at DGROUP:0? Use DOS AH=62h, not loader ES. */
-#pragma aux tail="push es" "mov ah,62h" "int 21h" "mov es,bx" "xor cx,cx" "mov cl,es:[80h]" "mov si,81h" "jcxz short L2" "L1:" "mov al,es:[si]" "mov [di],al" "inc si" "inc di" "loop L1" "L2:" "mov byte ptr [di],0" "pop es" parm [di] modify [ax bx cx si di];
+/* START.ASM preserves the PSP supplied by the DOS EXE loader.
+ * DOS 2.x does not implement AH=62h; never use it to parse commands. */
+extern u16 __cdecl ll_getpsp(void);
+static void tail_copy(char*,u16);
+#pragma aux tail_copy="push es" "mov es,ax" "xor cx,cx" "mov cl,es:[80h]" "cmp cl,127" "jbe short L0" "mov cl,127" "L0:" "mov si,81h" "jcxz short L2" "L1:" "mov al,es:[si]" "mov [di],al" "inc si" "inc di" "loop L1" "L2:" "mov byte ptr [di],0" "pop es" parm [di] [ax] modify [ax cx si di];
+static void tail(char*d){tail_copy(d,ll_getpsp());}
 static unsigned len(const char*s){unsigned n=0;while(s[n])n++;return n;}static void cp(char*d,const char*s){while((*d++=*s++)!=0);}static int eq(const char*a,const char*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}static char upper(char c){return c>='a'&&c<='z'?c-32:c;}static int ieq(const char*a,const char*b){while(*a&&upper(*a)==upper(*b)){a++;b++;}return upper(*a)==upper(*b);}static int prefix(const char*a,const char*b){while(*b)if(upper(*a++)!=upper(*b++))return 0;return 1;}
 static u16 word(unsigned o){return netstate[o]|((u16)netstate[o+1]<<8);}static void put(unsigned o,u16 n){netstate[o]=(u8)n;netstate[o+1]=(u8)(n>>8);}static void bytes(unsigned o,const u8*s,unsigned n){while(n--)netstate[o++]=*s++;}
 #ifdef LLD_FULL
@@ -54,6 +62,11 @@ static char* trim(char*s){char*e;while(*s==' '||*s=='\t')s++;e=s+len(s);while(e>
 #define LL_LEN len
 #define LL_COPY cp
 #include "../LLPATH.H"
+/* DOS 2.x has no AH=5Bh create-new. Only create after a definite
+ * file-not-found result (2), never after access denied/path errors.
+ * The DOS 2.x check/create pair is not atomic: single-task local FAT only. */
+static int create(const char*s){if((ll_dos_version()&255)>=3)return create_new(s);if(file_attr_status(s)!=2)return -1;return create_legacy(s);}
+
 #ifdef LL_RS2_UTIL
 #ifdef LLD_FULL
 /* declarations in LLDSHARE.H */

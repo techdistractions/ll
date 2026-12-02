@@ -1,0 +1,49 @@
+LITE LINK b30 W01 - DOS TCP EOF / FINGER / WHOIS candidate
+Baseline: GitHub techdistractions/ll main, b29. Both reconstructed transport
+files were verified against their original Git blob SHA before patching.
+
+Extract directly into C:\Retro\LL3, allowing overwrite of source files.
+No APPLY script is needed. Use only on the clean b29 Git checkout.
+Git retains the original source; review changes with git diff.
+Run the existing MAKE.BAT from the source root. Existing static tool paths
+and build rules are not modified. Deploy only the candidate LLD.EXE for W01.
+The common version header is advanced to b30; other binaries built by MAKE
+may report b30 but have not been qualified by this wave.
+
+LLD FINGER [USER]@HOST [PORT]
+LLD WHOIS QUERY [SERVER [PORT]]
+WHOIS defaults to whois.iana.org:43; referral following is not implemented.
+FINGER default port 79. Both emit printable response text to stdout (other
+common runtime diagnostics use stderr). No new INI sections or buffers.
+Use the existing LL.INI, one networking program at a time, private LAN first.
+
+RS2WiFi: a matching NO CARRIER <channel> at an ATF3 header boundary records
+remote EOF. Positive receive lengths and zero/idle are unchanged. The new
+util_stream_recv adapter maps errors to -2 and explicit close to -1. Existing
+HTTP/AUAT entry points keep their legacy negative-return convention. The
+modem event alone cannot prove a TCP FIN rather than a reset. Unknown/bare
+notices, unexpected channel IDs and malformed frames remain errors. No ATC
+polling or firmware change, no changes to pacing, buffer sizes or UART setup.
+ATF3 event ordering is based on upstream ZiModem zcommand.ino; exact HAL
+firmware behaviour remains to be verified. Windows has separate RS drivers;
+this wave does NOT modify Win16. TFTP is deferred pending general UDP support.
+
+Qualification: host C89 compiler passed 13 parser and selector assertions.
+No Watcom compile/link, live firmware run, or
+Win16 qualification was performed here. Executable size is not measured.
+
+Private LAN fixture on host, separate PowerShell window:
+  powershell -NoProfile -File TESTS\EOF_SERVER.PS1 -BindIP 192.168.1.8
+Substitute actual LAN IPv4; permit TCP 7979 privately if required.
+On XT (replace address):
+  LLD FINGER test@192.168.1.8 7979 > FINGER.TXT
+  IF ERRORLEVEL 1 ECHO FAIL
+  TYPE FINGER.TXT
+  LLD WHOIS example.com 192.168.1.8 7979 > WHOIS.TXT
+  IF ERRORLEVEL 1 ECHO FAIL
+  TYPE WHOIS.TXT
+Expected: START, 300 A characters, then TAIL-OK after a 3 second gap; success
+only on EOF, not idle. Repeat on Ethernet and RS2WiFi. For RS2WiFi failure,
+retain modem diagnostic line and firmware version (ATI4). Repeat one existing
+GET and one shell transfer on RS2WiFi, since its shared receive path changed.
+Use a single consolidated audit; no full regression unless requested.

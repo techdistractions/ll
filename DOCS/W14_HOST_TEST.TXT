@@ -1,0 +1,3 @@
+32 protocol/validation assertions PASS
+38 Gopher/ANSI assertions PASS
+10 Gopher integrated UI/transport assertions PASS

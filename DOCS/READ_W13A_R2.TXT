@@ -1,0 +1,11 @@
+W13A R2 - cumulative IRC source repair
+Audit 20261201-214043: MAKE exit 1; irc_nick_ok_ unresolved.
+The W11 IRCCORE.H defines irc_nick_ok; W08 does not. W13A did not carry
+that dependency. This overlay refreshes all IRC application sources and
+host tests from W11-W13A, including the missing validator.
+Extract over LL3 with overwrite enabled. Run AUDIT. If still unresolved,
+check SOURCE\DOS\LL\IRCCORE.H contains static int irc_nick_ok and
+check compiler include paths; do not change the toolchain.
+No changes to networking, MAKE, AUDIT or other application sources.
+Host: GCC -x c -std=c89, ASan/UBSan: 72 parser + 299 UI assertions PASS.
+Native Watcom compilation and DOS execution not performed here.

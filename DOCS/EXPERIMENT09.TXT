@@ -1,0 +1,23 @@
+LL3 WEBMAIL Experiment 09 (2026-12-03)
+Baseline: Experiment 08 source. Additive WEBMAIL overlay; parent LL3 unchanged.
+Shared parser: inline A/B/STRONG/I/EM with word wrapping across style changes.
+Compact row headers with variable-length span records in a separate segmented store.
+Both frontends resolve mouse clicks and Tab focus by span, not entire row.
+Text /MONO: normal/reverse/intensity attributes, MDA underline where supported.
+/MONOPLAIN: attribute 07h everywhere, CP437 margin/focus and scrollbar markers.
+GUI still uses bitmap fonts, native CGA/HERC/EGA/VGA, hardware scrolling retained.
+Download: final HTTP header gate, MIME/attachment/extension classification, explicit
+keyboard confirmation, DOS 8.3 filename (optional drive), INT 21h AH=36h free
+space, reject oversized known length, bound unknown length, exclusive creation,
+stream directly to file, Esc cancellation between blocks, clean partial on failure.
+Previous document retained for downloads and pre-header network failure.
+No new TLS, EMS, or mail code. No automatic overwrite or execution. LL.INI MAXKB
+still applies. If DOS cannot delete a partial file, status explicitly reports it.
+Native caveats: DOS 2.x exclusive-create semantics and critical disk errors not
+verified; server can time out during keyboard confirmation. Cancellation cannot
+interrupt an in-progress blocking modem read; existing timeout still applies.
+No measured XT speed or size claim. Native compiler/hardware not available here.
+Host C89 parser/HTTP tests and both frontends with simulated video/DOS/network:
+see EXPERIMENT09_TEST.LOG. Tests include 400000-byte rejection versus 368640 free,
+unknown-size overflow, no overwrite, cancellation/truncation, old page retained,
+inline xyWords layout, distinct same-row links, and uniform plain mono attributes.

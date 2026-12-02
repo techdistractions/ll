@@ -1,0 +1,44 @@
+LL b30 W13B - QBasic-style menus, themes and IRC channel browser
+================================================================
+Base: W13A R3 (XT performance overlay). Extract over LL3; run AUDIT.
+Replace only LLDCHAT.EXE after a successful native build.
+
+Interface:
+- Separate top menu and numbered chat switchbar, bordered drop-downs.
+- F10 opens File menu (no longer exits immediately); Esc closes menus.
+- Alt+F/S/C/V/W/H opens File/Server/Channel/View/Window/Help.
+- Left/right selects menus, up/down selects items, Enter activates.
+- Menu letters work too; Alt+O/F9 opens settings. F5 or Ctrl+Left/Right
+  cycles chats, Alt+1..6 selects visible tab, mouse selects tabs/menus.
+- View > Theme/profile: Auto, QBasic blue/grey, Classic Lite Link,
+  Dark, Monochrome. Arrow/Enter, number 0..4 or mouse selects profile.
+  S or Save writes THEME=0..4 into LLCHAT.INI. Esc closes the preview;
+  selected theme remains active until changed; S is needed for persistence.
+  Auto selects mono on MDA and QBasic on colour hardware. Actual MDA
+  always uses safe monochrome attributes. Explicit IRC colours retain
+  their DOS approximation; explicit formatted text may retain its old
+  background on Dark. No per-role palette editor in this wave.
+- Screen geometry and nick pane options retain previous behaviour.
+
+LIST:
+- /list [server filter] requests a new list. Alt+L or Channel > Channel
+  list opens cached results (or requests a list if none cached).
+- Handles 321/322/323 separately, retaining channel, users and topic.
+- Up/down, PgUp/PgDn, Home/End or mouse select rows; Enter joins; R
+  requests a new list when no request pending; Esc closes the browser.
+- Channel/topic display truncates to column width; JOIN uses full name.
+- Server order is retained; no local sorting or search in this wave.
+- Dynamic DOS allocations, no fixed channel count quota. Low memory
+  marks partial results; chat allocations can reclaim the disposable
+  list cache before evicting chat history. Esc while receiving does not
+  cancel server transmission; remaining replies are drained.
+- While receiving, repaint on first entry, first page, completion or
+  interaction, not every 322. Browser skips rendering underlying history.
+
+Validation: GCC C89 ASan/UBSan: 72 parser + 350 UI assertions = 422 PASS.
+Targeted additions include 122 LIST entries, malformed counts, selection,
+scrolling, join, cache/reload, low RAM and colour profile persistence.
+R3 input performance tests pass unchanged in behaviour (single cell append,
+zero video writes on ordinary cursor movement). No native build, actual
+XT performance, MDA, MMOUSE or 86Box runtime measurement performed here.
+No changes to MAKE, AUDIT, transport, other executables or build number.

@@ -1,0 +1,42 @@
+LITE LINK 0.0.30 W06 - TFTP / reusable native UDP
+================================================
+Prerequisite: LL3 with the successfully built W05 overlay.
+Extract into C:\Retro\LL3 and overwrite; run AUDIT, return OUTPUT.ZIP.
+No changes to MAKE, AUDIT, toolchain, LLD, LLW, LL32 or LLVER.
+
+LLDNET /TFTP GET HOST REMOTE [LOCAL [PORT]]
+LLDNET /TFTP PUT HOST LOCAL [REMOTE [PORT]]
+Default server port is UDP 69; default other filename equals the given name.
+Local filenames must be plain non-device DOS 8.3 names.
+Remote names are case-sensitive at the server; no spaces/quoting in this CLI.
+Only binary octet mode, 512-byte blocks, no option negotiation, no rollover.
+GET creates a NEW local file; never overwrites one. On an ordinary failed
+transfer it attempts to remove its own partial file. Reset/Ctrl-C/disk
+errors may leave a partial file. Failed PUT may leave a partial remote file.
+Respect [GET] MAXKB (both directions); hard maximum 33,553,919 bytes to
+avoid 16-bit block rollover. Per attempt timeout is min(TIMEOUT,5) seconds;
+RETRIES is the configured count of retransmissions. Final GET ACK dally is
+bounded to twice the per-attempt timeout; no remote receipt guarantee.
+Exit codes: 0 successful; 2 syntax; 3 config; 4 route setup; 5 UDP/timeout;
+6 local file error; 7 remote error/unsupported transport; 8 size limit.
+TFTP provides neither authentication nor encryption; use a trusted LAN.
+RFC 1350: https://www.rfc-editor.org/rfc/rfc1350
+
+Scope: LLDNET native Ethernet (NE2000, PicoMEM, 3C509B) only in this wave.
+UDP source address must match resolved peer IP (existing IP pump filter).
+Unknown source port from that peer receives ERROR 5 after TID is locked.
+IPv4 UDP transmit checksum is zero (permitted); nonzero receive checksums
+are validated. The UDP interface is single-peer, up to 516-byte payloads.
+RS2WiFi ATC/ATT/ATF3 exposes TCP streams, not a verified UDP datagram/TID
+interface. The serial route is explicitly rejected before file/adapter
+operation. A host UDP relay or a verified firmware UDP interface is needed.
+NTP implementation remains unchanged; its dispatch path is selected when
+no generic UDP channel is active.
+
+Host test command (on a development machine with C compiler, optional):
+  gcc -x c -std=c89 -Wall -Wextra -Wno-misleading-indentation \
+    -Wno-unused-function TESTS/TFTP_TEST.C -o tftp_test
+  ./tftp_test
+Host simulation: 25 protocol and CLI cases PASS under ASan/UBSan.
+Native ASM/Watcom build and real UDP interoperability are not yet tested.
+Existing user toolchain is untouched. Hardware qualification deferred.

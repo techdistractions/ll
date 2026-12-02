@@ -1,0 +1,53 @@
+LITE LINK 0.0.30 W07 - DOS Telnet / Gopher
+=========================================
+Cumulative W06+W07 direct overlay. Apply over the locally qualified W05
+checkout (also safe if W06 was extracted). Extract directly into
+C:\Retro\LL3, overwrite, and run AUDIT. Return OUTPUT.ZIP when ready.
+No hardware test required at this stage.
+
+LLDTEL /TELNET HOST [PORT]                   default TCP 23
+LLDTEL /GOPHER HOST [SELECTOR [PORT]]        default TCP 70
+LLDTEL /GOPHERGET HOST SELECTOR NEWFILE [PORT]
+LLDTEL /?                                   help, no network operation
+
+Separate TCP-only target: no agent, shell UI, ICMP, diagnostics or UDP
+code. Reuses LL/COMMON.C, RSUTIL.H and START.ASM; both serial and native
+Ethernet routes use the same stream API. Same LL.INI configuration.
+DOS 3.3+, 8086 target. No new compiler/tool dependency. MAKE and AUDIT
+only add LLDTEL to existing build, distribution and map collection.
+Version remains 0.0.30 until b30 implementation/qualification closes.
+
+TELNET: basic interactive character-at-a-time NVT text session. F10
+closes locally; remote clean close is also success. Supports IAC escape,
+ECHO and SUPPRESS-GO-AHEAD negotiation; refuses other options, consumes
+subnegotiations. Enter sends CR LF, other ASCII keys send their byte.
+No ANSI/VT100 emulation, terminal-type, binary, urgent data, line editing
+or extended keys. No idle disconnect while awaiting interactive input;
+transport failures still terminate. Not a complete RFC1123 Telnet client.
+
+GOPHER: returns raw text/menu rows, removes dot stuffing and requires the
+standard dot terminator for text. Selectors are case-sensitive; use '-'
+for empty selector, e.g. LLDTEL /GOPHER 192.168.1.8 - 7070.
+Choose another menu item by supplying its selector, host and port on a
+new command. No interactive menu UI, search, Gopher+, URL parser or
+quoted/space-containing selectors in this wave. F10 aborts retrieval.
+GOPHERGET writes binary unchanged until orderly TCP EOF; no length/hash
+verification exists in Gopher itself. Only new DOS 8.3 non-device files;
+ordinary failure deletes its own partial file (disk/reset errors may
+leave a partial file). Both retrieval modes respect [GET] MAXKB and
+TIMEOUT. No TLS or authentication; use trusted servers. Output controls
+are restricted to avoid ANSI escape interpretation on DOS consoles.
+Exit codes: 0 success, 2 syntax, 3 DOS/config, 4 connect, 5 stream failure
+or incomplete retrieval, 6 local I/O, 8 response exceeds MAXKB.
+
+References: RFC 854, RFC 857, RFC 858, RFC 1436.
+https://www.rfc-editor.org/rfc/rfc854
+https://www.rfc-editor.org/rfc/rfc1436
+
+Host test (optional, not part of Windows MAKE):
+ gcc -x c -std=c89 -Wall -Wextra -Werror -fsanitize=address,undefined TESTS/TEL_TEST.C -o tel_test
+ ./tel_test
+28 assertions PASS. These cover the portable parsing/validation core,
+not DOS wrappers, native assembly or live networking. Watcom build and
+all hardware interoperability unverified. W06 TFTP build remains pending.
+LLW/LL32/LLD and the static toolchain remain unchanged by W07.

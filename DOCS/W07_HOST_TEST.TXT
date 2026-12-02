@@ -1,0 +1,2 @@
+Portable TELCORE.H: GCC C89, -Wall -Wextra -Werror, ASan/UBSan.
+28 protocol/validation assertions PASS. Native build and hardware pending.

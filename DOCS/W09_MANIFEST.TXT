@@ -1,0 +1,9 @@
+W09 - remove DOS version entry guards
+Baseline: W08 and cumulative previous overlays.
+SOURCE/DOS/LLD.C
+SOURCE/DOS/LLNETCLI.C
+SOURCE/DOS/LLTELCLI.C
+SOURCE/DOS/LLCHATCLI.C
+TESTS/IRC_UI_TEST.C
+LLFS intentionally unchanged: requires DOS 3.30 internal CDS/SDA layouts.
+No API substitutions or changes to build scripts. DOS 2.x runtime not qualified.

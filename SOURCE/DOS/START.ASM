@@ -1,4 +1,3 @@
-
 .8086
 .model small
 .stack 4096
@@ -6,6 +5,8 @@
 bss_begin label byte
 .data
 extrn _netstate:byte
+; Save the loader's PSP after BSS clearing; never depend on DOS AH=62h.
+ll_psp dw 0
 .code
 IFDEF LLD_FULL
 extrn _lld_main:near,_ll_ui_idle:near
@@ -46,6 +47,7 @@ start:
     sub cx,di
     xor ax,ax
     rep stosb
+    mov ll_psp,dx
     mov ax,ds
     mov bx,sp
     ; STACK is ordered after BSS by DOS.LNK. Retain everything through SP.
@@ -74,6 +76,11 @@ ENDIF
 ENDIF
     mov ah,4ch
     int 21h
+public _ll_getpsp
+_ll_getpsp proc near
+    mov ax,ll_psp
+    ret
+_ll_getpsp endp
 public _net_open,_net_send,_net_recv,_net_close,_net_ticks
 _net_ticks proc near
     push es

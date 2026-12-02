@@ -1,0 +1,12 @@
+=== text ===
+PASS RAM >64K, reclamation, forced spill suffix, cross-boundary read, RAM-only allocation refusal, disk-only mode
+PASS native text cursor attribute restore
+PASS text-mode character/attribute writes, mono/colour, 25/28/43/50 row bounds and scrolling
+PASS full mock HTTP body -> segmented RAM -> parser -> rows and links, zero temporary I/O
+PASS frontend focus order, form stops, wrapping, auto-scroll, row pitches, paint/scroll bounds and INI roundtrip (host stubs)
+=== gui ===
+PASS RAM >64K, reclamation, forced spill suffix, cross-boundary read, RAM-only allocation refusal, disk-only mode
+PASS pixel motion, sensitivity, clipped arrow/hand/hourglass XOR restoration (single-plane host model)
+PASS full mock HTTP body -> segmented RAM -> parser -> rows and links, zero temporary I/O
+PASS frontend focus order, form stops, wrapping, auto-scroll, row pitches, paint/scroll bounds and INI roundtrip (host stubs)
+WEB: PASS (previous run, same parser source; mixed-case tags, paragraph gaps, headings, lists, BR, entities, wrap, whitespace, long tokens, link identity, GET forms, encoding, relative proxy links, POST rejection)

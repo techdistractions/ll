@@ -1,0 +1,2 @@
+PASS: 25 TFTP protocol and CLI cases (GCC C89 + address/undefined sanitizers).
+Native Watcom/ASM compilation and hardware runtime: pending.

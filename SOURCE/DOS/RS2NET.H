@@ -11,7 +11,7 @@
  */
 RS2_LINK u16 rs_com=2, rs_baud=9600;
 static u16 rs_base,rs_id,rs_saved_div;
-static u8 rs_saved_lcr,rs_saved_ier,rs_saved_mcr,rs_on,rs_fault;
+static u8 rs_saved_lcr,rs_saved_ier,rs_saved_mcr,rs_on,rs_fault,rs_eof;
 static u8 rs_queue[64],rs_head,rs_tail;
 #ifdef LLD_FULL
 RS2_LINK u16 rs_rxpack=128; /* opt-in 256, same per-byte pacing */
@@ -93,7 +93,7 @@ static int rs_retire(void){
  rs_previous_id=0;
  return 0;
 }
-static int rs_begin(void){u16 d;rs_fault=rs_on=rs_closing=rs_abort_safe=0;rs_deadline=90;rs_waitlimit=RS_TRANSFER_TICKS;rs_set_error(0);rs_pos=rs_len=rs_id=0;rs_lsr=rs_txbytes=rs_rxbytes=rs_pulls=rs_empty=rs_expected=rs_got=0;rs_ui_waits=rs_frames=0;rs_last_frame=65535;rs_line[0]=0;rs_phase="UART init";rs_base=rs_biosbase(rs_com-1);if(!rs_base)return rs_error(800);/* Fixed 115200 Hz UART clock divisors, no 32-bit C runtime division. */
+static int rs_begin(void){u16 d;rs_eof=rs_fault=rs_on=rs_closing=rs_abort_safe=0;rs_deadline=90;rs_waitlimit=RS_TRANSFER_TICKS;rs_set_error(0);rs_pos=rs_len=rs_id=0;rs_lsr=rs_txbytes=rs_rxbytes=rs_pulls=rs_empty=rs_expected=rs_got=0;rs_ui_waits=rs_frames=0;rs_last_frame=65535;rs_line[0]=0;rs_phase="UART init";rs_base=rs_biosbase(rs_com-1);if(!rs_base)return rs_error(800);/* Fixed 115200 Hz UART clock divisors, no 32-bit C runtime division. */
  switch(rs_baud){case 1200:d=96;break;case 2400:d=48;break;case 4800:d=24;break;case 9600:d=12;break;case 19200:d=6;break;case 38400:d=3;break;default:return rs_error(800);}
  rs_saved_lcr=rs_in(rs_base+3);rs_out(rs_base+3,rs_saved_lcr&127);rs_saved_ier=rs_in(rs_base+1);rs_out(rs_base+1,0);rs_out(rs_base+3,128);rs_saved_div=rs_in(rs_base)|((u16)rs_in(rs_base+1)<<8);rs_out(rs_base,(u8)d);rs_out(rs_base+1,(u8)(d>>8));rs_out(rs_base+3,3);rs_saved_mcr=rs_in(rs_base+4);rs_out(rs_base+4,3);rs_on=1;rs_drain();
  /* Match the tested modem settings; no AT&W. Pull packets only when ready. */
@@ -118,11 +118,14 @@ RS2_LINK int rs_open_socket(const char*dest,u16 tcpport,u16 dial_ticks){if(rs_be
  rs_phase="TCP connect";rs_deadline=dial_ticks;
  if(rs_text("ATC\"")||rs_text(dest)||rs_tx(':')||rs_decimal(tcpport)||rs_text("\"")||rs_tx(13)||rs_reply(1))return -1;
  rs_previous_id=rs_id;rs_deadline=90;return 0;}
-RS2_LINK int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
+RS2_LINK int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||rs_eof||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
 static void rs_space(char**p){while(**p==' '||**p=='\t')++*p;}
 static int rs_field(char**p,u16*out){u16 n=0,d;rs_space(p);if(**p<'0'||**p>'9')return 0;while(**p>='0'&&**p<='9'){d=**p-'0';if(n>6553U||(n==6553U&&d>5U))return 0;n=n*10+d;++*p;}*out=n;return 1;}
-RS2_LINK int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;int c;if(rs_fault||!rs_on||!rs_id)return -1;if(!n)return 0;
- if(rs_pos==rs_len){rs_pos=rs_len=0;rs_expected=rs_got=0;rs_phase="ATF3 pull";++rs_pulls;if(rs_tx(17))return -1;rs_phase="ATF3 header";for(i=0;i<4;i++){if(rs_readline())return -1;if(rs_line[0])break;}rs_phase="ATF3 header parse";s=rs_line;rs_space(&s);if(*s++!='['||!rs_field(&s,&id)||!rs_field(&s,&len)||!rs_field(&s,&check))return rs_error(807);rs_space(&s);if(*s++!=']'||*s||len>sizeof(rs_packet)
+/* ATX1 identifies the socket in a NO CARRIER event. Only a complete,
+ * matching notice at an ATF3 header boundary can indicate remote EOF. */
+static int rs_close_notice(char*s,u16 expected){const char*t="NO CARRIER ";u16 id;while(*t){if(*s++!=*t++)return 0;}return rs_field(&s,&id)&&!*s&&id==expected&&id!=0;}
+RS2_LINK int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;int c;if(rs_fault||!rs_on||!rs_id)return -1;if(!n)return 0;if(rs_eof)return -1;
+ if(rs_pos==rs_len){rs_pos=rs_len=0;rs_expected=rs_got=0;rs_phase="ATF3 pull";++rs_pulls;if(rs_tx(17))return -1;rs_phase="ATF3 header";for(i=0;i<4;i++){if(rs_readline())return -1;if(rs_line[0])break;}if(rs_close_notice(rs_line,rs_id)){rs_phase="Remote socket closed";rs_eof=1;return -1;}rs_phase="ATF3 header parse";s=rs_line;rs_space(&s);if(*s++!='['||!rs_field(&s,&id)||!rs_field(&s,&len)||!rs_field(&s,&check))return rs_error(807);rs_space(&s);if(*s++!=']'||*s||len>sizeof(rs_packet)
 #ifdef LLD_FULL
  ||len>rs_rxpack
 #endif

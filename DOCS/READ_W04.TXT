@@ -1,0 +1,16 @@
+b30 W04 - Build validation correction (no networking source changes)
+Extract directly into C:\Retro\LL3. Run AUDIT and return OUTPUT.ZIP.
+Previous audit: MAKE 0, JWasm errors assembling its own EXE, then intended
+sources assembled with 0 errors; UPX misread its environment variable.
+Fix: keep paths in JWASM_EXE and UPX_EXE, clear tool option variables in
+MAKE only; legacy shared TOOLCHAIN.BAT still supported. No tool relocation.
+Bootstrap COM 12090 bytes due to trailing scratch emitted by JWasm 2.11.
+Replace scratch declarations with equivalent offsets following the last
+initialized byte. No change to scratch capacities or network logic.
+Build requires fresh COMs, zero errors in listings and no assembler error
+lines in logs. Size guards: bootstrap <=4096, terminal <=2048 bytes.
+Expected bootstrap approximately 3.3 KB; exact size pending local build.
+AUDIT now collects fresh diagnostics also on failure, not stale sizes.
+No Watcom/JWasm or Windows runtime available here; local AUDIT pending.
+Optional: replace shared TOOLCHAIN.BAT with DOCS copy once for other
+projects; current MAKE works with old shared configuration without this.

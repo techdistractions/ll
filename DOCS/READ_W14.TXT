@@ -1,0 +1,59 @@
+LITE LINK 0.0.30 W14 - TELNET / GOPHER PUBLIC SERVICE CANDIDATE
+=============================================================
+Direct incremental overlay over W13B (or W13A R3 if IRC is frozen there).
+Extract over C:\Retro\LL3. Run existing AUDIT, return OUTPUT.ZIP, copy
+OUT\LLDTEL.EXE to the DOS test floppy. No APPLY script, new toolchain,
+new binary target or build-script changes. Existing DOS 2.x startup
+and common TCP transport retained. No LLDCHAT source changes.
+
+TELNET
+  LLDTEL /TELNET telehack.com 23
+  LLDTEL /TELNETRAW telehack.com 23
+  F10 disconnects. ANSI mode uses first 25 rows of standard 80-column
+  text display; falls back to old NVT output on other video modes.
+  /TELNETRAW explicitly preserves original output and option behavior.
+  ANSI terminal-type negotiation and 80x25 NAWS; existing ECHO/SGA.
+  Cursor positioning/movement, basic ANSI colors, erase screen/line,
+  save/restore cursor, wrapping, CP437 bytes and scrolling. Arrow keys,
+  Home, End, Delete generate ANSI sequences. No full VT100, terminal
+  response/query protocol, scroll regions, alternate screen, charset
+  switching, 256-color rendering, UTF-8 or TLS. F10 reserved locally.
+  Printable characters update one video cell, no full-screen redraw.
+  BIOS cursor updated only after received/input changes. No measured
+  XT latency yet. Standard BIOS scrolling used for the bottom row.
+
+GOPHER
+  LLDTEL /GOPHER gopher.floodgap.com
+  LLDTEL /GOPHER sdf.org
+  LLDTEL /GOPHER HOST [SELECTOR [PORT]]
+  LLDTEL /GOPHERRAW HOST [SELECTOR [PORT]]
+  LLDTEL /GOPHERGET HOST SELECTOR NEWFILE [PORT]
+  Interactive mode displays menu labels/types, not raw wire fields.
+  Up/Down, PgUp/PgDn, Home/End navigate; Enter follows an item;
+  Backspace/Esc/Left goes back, R reloads, F10 exits (or aborts retrieval).
+  F10 during download aborts transfer, then F10 exits browser.
+  Directory type 1, text 0, search 7, binary 5/9. A type 7 search
+  prompts for query, supports spaces; selectors from links retain spaces.
+  For file downloads enter a new DOS 8.3 name. Existing files not
+  overwritten; failure deletes partial file when possible. No integrity
+  check beyond transport completion; do not execute untrusted downloads.
+  Info and error records displayed, unsupported types not followed.
+  Back re-fetches the previous document, remembers selected row.
+  Fixed near-data budget: 16 KiB cache, 768 row offsets, up to 8 prior
+  targets (oldest evicted as needed). Overlong records/malformed items
+  and cache exhaustion flagged in status. Selectors <=253 bytes including
+  search query. Text lines wrap at 78 columns, overlong records omitted.
+  Clean EOF without dot accepted only on a complete line boundary and
+  explicitly noted. Raw and binary modes retain original behavior.
+  Keyboard-only browser for now. 80-column text mode required;
+  /GOPHERRAW available otherwise. No mouse, bookmarks, HTML or Gopher+.
+
+QUALIFICATION
+  Public service examples are documented test targets, not independently
+  verified live connections. Test plain TCP on DOS 2.0 first, then XT.
+  No native compilation, 8088 hardware, actual BIOS/video, modem or live
+  server tests were possible in this environment. Watcom build remains
+  the next gate; executable size and DGROUP size must be checked in map.
+  Host-side C89 sanitizer tests: see W14_HOST_TEST.TXT. Test mocks exercise
+  browser navigation using scripted TCP chunks and simulated DOS video.
+  Fixed memory/cache limits above are intentional for this first wave.
