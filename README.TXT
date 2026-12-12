@@ -6,8 +6,7 @@ Use a modern Windows PC running LL32 to exchange files with a vintage PC.
 The clients can use an RS2WiFi serial modem or supported native Ethernet
 hardware (NE2000-compatible, PicoMEM and 3Com 3C509B).
 
-This is a work in progress. Nothing is guaranteed to work. Hardware,
-firmware and Windows versions vary. Keep backups of important files.
+Hardware, firmware and Windows versions vary. Keep backups of important files.
 Use only on a trusted private LAN: the protocols do not provide TLS,
 authenticated access or protection against malicious modification.
 CRC32 detects accidental corruption only.
@@ -29,30 +28,42 @@ LLFS\LLFS.EXE    Experimental DOS network drive, Ethernet only
 BOOT\WIFI\LLDBOOTW.COM  Emergency RS2WiFi file downloader
 BOOT\ETH\LLDBOOTE.EXE  Emergency native Ethernet file downloader
 CONFIG\*.INI     Commented client configuration templates
-SIZES.TXT       Exact executable sizes (local build)
+SIZES.TXT       Executable sizes in bytes
 DOS_COMMANDS.TXT  Current DOS commands
-RELEASE_NOTES.TXT Changes and qualification status
+RELEASE_NOTES.TXT What is new in this version
+LLINI.TXT       Complete host and guest LL.INI configuration reference
 
-DOS clients target 8086/8088. DOS 2.x support is an important new
-target for standalone network utilities, HTTP transfers and browsers.
-On DOS below 3.30, keep LL.INI in the current directory. LLD now
-permits DOS 2.0+ file management; remote DOS jobs require DOS 3.3+.
-On DOS below 3.30 LLD checks and recovers BIOS clock progress before
-opening RS2WiFi and honours IRQRX/IRQTX. Set both OFF for polling.
-LLW file creation has a DOS 2.x fallback. LLFS requires actual DOS 3.30.
+SYSTEM REQUIREMENTS
+-------------------
+Windows HOST (LL32.EXE):
+  A Windows PC that runs 32-bit x86 Win32 applications. Windows 10
+  or Windows 11 with x86 application support is recommended.
+  Older Windows versions have not been qualified.
+  IPv4 LAN, writable application and FILES directories, and firewall
+  access to TCP 21210 (8000 for optional HTTP). LL32 is not Win16.
 
-0.0.37 is the hardware-qualified baseline for file transfers on the
-Sharp PC-7100 (8088), DOS2X reporting DOS 2.11, LPTSTORE CompactFlash,
-and Windows 2.03 real mode with RS2WiFi at 9600 baud. LLD transfers
-passed in both directions; Sharp-to-PC measured 451 B/s with CRC32
-verified. LLW transfers worked with the CF enabled, at approximately
-200 B/s as reported by the hardware tester. The DOS IRQ path is frozen
-and LLW retains conservative Windows COMM pacing for reliability.
+DOS GUEST (LLD.EXE and DOS utilities):
+  8086/8088 or later; DOS 2.0 or later; sufficient conventional
+  memory and disk space for the selected program and files.
+  LLFS and remote DOS jobs require DOS 3.30+.
+  LLFS requires native Ethernet. On DOS 2.x use the current directory
+  for LL.INI.
 
-Other DOS 2.x implementations, Windows 1.01/3.0, other machines and
-all ancillary utilities remain design targets, not exhaustively qualified.
-All 13 executables built successfully on 2026-12-12; two existing
-browser warnings remain. See QUALIFICATION.TXT for evidence and scope.
+Vintage Windows GUEST (LLW.EXE):
+  Windows 1.01, 2.03 or 3.0 real mode, on a compatible DOS PC.
+  Windows COMM driver for serial, or a supported Ethernet adapter.
+  Use LLW, not LL32, on these vintage Windows versions.
+
+Guest network hardware:
+  RS2WiFi modem already connected to Wi-Fi, or native Ethernet
+  (NE2000-compatible, PicoMEM, 3Com 3C509B).
+  Tested on a Sharp PC-7100 with DOS2X, LPTSTORE and Windows 2.03.
+  Other hardware and software combinations may vary.
+
+For LLD RS2WiFi acceleration on standard COM1 (3F8h/IRQ4) or
+COM2 (2F8h/IRQ3), set IRQRX=ON, IRQTX=ON, PACE=0 in [NETWORK].
+For polling use both IRQ options OFF and PACE=10. LLW uses Windows
+COMM, not the DOS IRQ handler. See LLINI.TXT for the complete setup.
 
 2. QUICK START: WINDOWS HOST
 ----------------------------
@@ -141,7 +152,7 @@ LLDNET / LLDTEL / LLDCHAT (DOS)
   a basic ANSI terminal; LLDTEL /GOPHER HOST opens a menu browser.
   LLDCHAT /CONNECT HOST NICK [PORT] opens IRC. F10 opens its menu;
   F9 Settings, Alt+L channel list, /LOG ON enables logging.
-  See DOS_COMMANDS.TXT and DOCS/W13B_IRC_INTERFACE.TXT in source.
+  See DOS_COMMANDS.TXT for commands and keyboard shortcuts.
 
 LLDWEB / LLDWEBG (DOS, experimental HTTP browsers)
   LLDWEB /MONO http://frogfind.com/
@@ -209,96 +220,14 @@ Native Ethernet (same subnet, no packet driver):
 Both tools retrieve one file from the host on TCP 8000. A successful
 transfer is not evidence that an arbitrary downloaded EXE is safe to run.
 
-6. LL.INI CLIENT REFERENCE
---------------------------
+6. CONFIGURATION REFERENCE
+---------------------------
 
-Format: ASCII (DOS CRLF recommended), at most 2046 bytes for the common
-shell parser. Use uppercase sections/keys, one key=value per line, no
-spaces around '=' and no indentation. Blank lines and full-line ';' or
-'#' comments are supported; no inline comments. Do not duplicate keys.
-The templates use the common supported subset; not every tool uses every
-setting. Keep passwords and secrets out of profiles you publish.
+See LLINI.TXT for every documented host and guest setting, examples,
+IRQ/polling configuration and instructions for LLDCFG. Commented
+adapter profiles are supplied in CONFIG.
 
-[NETWORK]
-NIC         RS2WIFI, NE2000, PICOMEM, 3C509 (or 3C509B).
-NICBASE     Ethernet I/O, hex 200-3E0. NE2000/PicoMEM: 20h aligned.
-            Match hardware; e.g. 320 means 320h, not decimal 320.
-IRQ         0-15, advisory hardware IRQ; Ethernet uses polling.
-IDPORT      3C509 ID port, hex 100-1F0, 10h aligned (e.g. 110).
-MACFORMAT   AUTO, PACKED, DOUBLED. PicoMEM template: PACKED.
-MAC         Optional unicast MAC, six colon-separated hex bytes.
-IP          Unique static client IPv4 address (Ethernet).
-NETMASK     Dotted-decimal IPv4 subnet mask (Ethernet).
-GATEWAY     Router IPv4 address (Ethernet).
-DNS         DNS server IPv4 address (Ethernet).
-COM         1 or 2 for RS2WiFi client. Match the physical port.
-BAUD        1200, 2400, 4800, 9600, 19200, 38400. Both ends must
-            match; 9600 is conservative. 19200 with PACE=1 has
-            worked on an XT. 38400 is experimental for DOS; a
-            Windows COMM driver may reject it.
-PACE        RS2WiFi byte delay, 0-20 ms. 0 for DOS IRQ transport.
-            LLW uses Windows COMM and a conservative minimum of 4 ms.
-IRQRX       ON/OFF (DOS only; default ON).
-IRQTX       ON/OFF (DOS only; default ON).
-            0 may cause dropped bytes or failed transfers on an XT.
-RXPACK      128 or 256; 128 portable, 256 optional DOS setting.
-            LLW retains its 128-byte receive packet limit.
-TIMEOUT     2-300 seconds (use <=60 for LLFS compatibility).
-RETRIES     0-5 for common utility compatibility.
-RETRYDELAY  0-60 seconds.
-BLOCKSIZE   File transfer block, 128, 256 or 512 bytes; not RXPACK.
-
-[SHELL]
-MODE        MANAGER (interactive), AGENT (remote control).
-HOST        LL32 IPv4 address on your LAN.
-PORT        TCP 1-65535, normally 21210 (not HTTP port 8000).
-ROOT        Nonempty share name, up to 63 chars; normally FILES.
-REQUEST     Optional requested DOS 8.3 filename; normally empty.
-
-[EXECUTION]
-ALLOWRUN    OFF (recommended), ON permits remote execution.
-JOBMEM      OFF or ON; keep OFF unless required by a workflow.
-RUNTIMEOUT  Optional legacy job setting, 0-65535; normally omit.
-OUTPUTLIMIT Optional legacy job setting, 0-65535; normally omit.
-
-[TIME]
-SERVER      NTP server hostname, 1-253 chars, e.g. pool.ntp.org.
-PORT        NTP UDP port, normally 123 (1-65535).
-UTCOFFSET   Signed minutes from UTC, -720 to 840 (0 = UTC,
-            600 = Brisbane). Adjust yourself for daylight saving.
-
-[GET]
-MAXKB       HTTP download limit in KiB, 1-65535. Template 16384.
-
-[FILESYSTEM] (LLFS only, native Ethernet)
-DRIVE       Free DOS drive letter C-Z, within LASTDRIVE.
-SHARE       Share name, normally FILES.
-READONLY    ON (recommended) or OFF. Host must also permit writes.
-TIMEOUT     2-60 seconds.
-
-[ISO]
-ENABLED     OFF. Reserved; not implemented.
-
-7. LL32 HOST LL.INI (PRIVATE)
-----------------------------
-
-This is a separate configuration file beside LL32.EXE. Do not publish
-it as a client profile. The supplied template omits ROOT and LOG so
-LL32 uses FILES and AUMGR.LOG beside the executable. That FILES folder
-must exist. If overriding paths, use absolute paths and create ROOT.
-
-[HOST]
-BIND        Local IPv4 listener address; 0.0.0.0 = all interfaces.
-PORT        Peer TCP port 1-65535, normally 21210.
-ROOT        Optional serving directory path, <=239 bytes.
-LOG         Optional log file path.
-READONLY    ON (default) or OFF; controls LLFS write permission.
-
-[NETWORK]
-TIMEOUT     2-300 seconds.
-BLOCKSIZE   128, 256 or 512 bytes.
-
-8. IF SOMETHING DOES NOT WORK
+7. IF SOMETHING DOES NOT WORK
 -----------------------------
 
 * Check LL32 is running, both IP addresses are correct and firewall
@@ -311,7 +240,7 @@ BLOCKSIZE   128, 256 or 512 bytes.
 * Check AGENT.LOG, LLWIN.LOG, AUMGR.LOG (or configured LOG) and LLSTART.LOG for details.
 * Use copies of disposable files for tests, check CRC32 and keep backups.
 
-9. SOURCE AND LICENSE
+8. SOURCE AND LICENSE
 ---------------------
 
 The project source is provided under the Unlicense (see LICENSE).
@@ -319,5 +248,5 @@ Third-party runtime code is subject to its own license. Open Watcom
 runtime portions are available under the Sybase Open Watcom Public
 License; source: https://github.com/open-watcom/open-watcom-v2/tree/master/bld/clib
 License: https://spdx.org/licenses/Watcom-1.0.html
-See LICENSES\WATCOM.TXT for the complete license. No compiler or developer toolchain
-is bundled. To compile the source checkout, see BUILD.TXT and run MAKE.
+See LICENSES\WATCOM.TXT for the complete license.
+Project website and source: https://github.com/techdistractions/ll

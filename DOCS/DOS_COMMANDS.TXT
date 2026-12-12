@@ -27,12 +27,13 @@ LLDTEL /GOPHERRAW HOST [SELECTOR [PORT]] Raw text/menu output
 LLDTEL /GOPHERGET HOST SELECTOR NEWFILE [PORT]  Binary download
 LLDCHAT [/CONNECT HOST NICK [PORT]] DOS IRC TUI; F9 Settings, /? help
   /NICK nickname, /JOIN #channel [key], /LOG ON|OFF|SPLIT|SINGLE, /QUERY, /MSG
-  Dynamic tabs, roster and history; see DOCS/READ_W13A.TXT.
+  Tabs, nick roster and history; Alt+1..6 selects a visible tab.
   F10 menu, Alt+V View: screen modes, nick pane width, theme profiles.
   /LIST [filter] new channel list; Alt+L browse; Enter join; R refresh.
   F5 or Ctrl+Left/Right switches chat; Alt+O/F9 settings.
-  See DOCS/W13B_IRC_INTERFACE.TXT for theme and menu controls.
-  See DOCS/READ_W13A.TXT for adapter and geometry restrictions.
+  View > Theme/profile: Auto, QBasic, Classic, Dark, Monochrome.
+  Arrows/Enter select; S saves the theme in LLCHAT.INI.
+  Alt+F/S/C/V/W/H opens menus; arrows and Enter select; Esc closes.
 LLDWEB [/MONO|/MONOPLAIN|/COLOR] [/25|/28|/43|/50] [URL|HTMLFILE]
 LLDWEBG [/AUTO|/CGA|/HERC|/EGA|/VGA] [URL|HTMLFILE]
   HTTP only. Tab/Shift+Tab links, Enter opens, F7 Setup, F8 RAM/timings.
@@ -41,8 +42,6 @@ LLDWEBG [/AUTO|/CGA|/HERC|/EGA|/VGA] [URL|HTMLFILE]
   Remote DOS jobs require DOS 3.3+; LLFS still requires DOS 3.30.
   LLD shell on DOS 2.0-3.2 checks the BIOS clock before RS2WiFi and
   honours IRQRX and IRQTX; both OFF selects polling.
-  Sharp PC-7100 DOS2X IRQ transfers qualified in 0.0.37. LLW with
-  Windows 2.03 and LPTSTORE CF also confirmed working.
 LLDTERM [COM] [BAUD]               Standalone small serial terminal
 LLDCFG                             Offline configuration editor
 LLFS                              Experimental remote file system
@@ -52,4 +51,4 @@ RS2WiFi does not provide qualified ICMP/ARP/loopback support.
 RS2WiFi time is sampled from the modem clock, not independently verified NTP.
 Finger and WHOIS use plain TCP; not encrypted. Do not send secrets.
 TFTP uses UDP, default port 69; RS2WiFi TFTP is not implemented.
-LLW remains unchanged; its existing command-line interfaces remain available.
+See README.TXT for LLW and LLINI.TXT for configuration.

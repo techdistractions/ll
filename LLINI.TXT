@@ -1,0 +1,159 @@
+LITE LINK 0.0.37 - LL.INI CONFIGURATION
+=====================================
+
+LL32 (modern Windows host) and LLD/LLW (vintage guests) use different
+LL.INI files. Never copy the host configuration onto a guest.
+
+QUICK SETUP
+-----------
+1. On the host, run LL32.EXE and use its supplied LL.INI.
+2. Copy the appropriate CONFIG profile to LL.INI on the guest.
+   RS2WIFI.INI, NE2000.INI, PICOMEM.INI or 3C509.INI.
+3. Edit [SHELL] HOST to the modern PC's LAN IPv4 address.
+4. For RS2WiFi, match COM and BAUD to your modem; for Ethernet,
+   set a unique IP, mask, gateway, DNS and actual I/O base.
+5. On DOS 2.x, start from the directory containing LL.INI.
+   Create the local FILES directory if using ROOT=FILES.
+6. Restart the client after changing its configuration.
+
+EXAMPLE: DOS RS2WIFI GUEST (COM1, 9600 baud)
+------------------------------------------
+[NETWORK]
+NIC=RS2WIFI
+COM=1
+BAUD=9600
+IRQRX=ON
+IRQTX=ON
+PACE=0
+RXPACK=128
+TIMEOUT=60
+BLOCKSIZE=128
+
+[SHELL]
+MODE=MANAGER
+HOST=192.168.1.8
+PORT=21210
+ROOT=FILES
+
+[EXECUTION]
+ALLOWRUN=OFF
+JOBMEM=OFF
+
+Replace HOST with your actual host address. COM2 is also supported.
+The same profile can be used with LLW, which uses Windows COMM.
+For DOS polling, change IRQRX=OFF, IRQTX=OFF and PACE=10.
+
+EXAMPLE: WINDOWS HOST
+---------------------
+[HOST]
+BIND=0.0.0.0
+PORT=21210
+READONLY=ON
+
+[NETWORK]
+TIMEOUT=60
+BLOCKSIZE=256
+
+Keep this separate from the guest configuration. Use private LAN only.
+For Ethernet guests, use the supplied commented profiles.
+
+EDITING
+-------
+Use a DOS text editor, LLDCFG, or LL32 Profiles. In LLDCFG, SHOW
+displays the current profile, KEYS lists settings, and SAVE confirms
+and writes the changes. For example:
+
+  LLDCFG
+  CFG> NETWORK.COM=1
+  CFG> SHELL.HOST=192.168.1.8
+  CFG> SAVE
+
+CLIENT LL.INI REFERENCE
+--------------------------
+
+Format: ASCII (DOS CRLF recommended), at most 2046 bytes for the common
+shell parser. Use uppercase sections/keys, one key=value per line, no
+spaces around '=' and no indentation. Blank lines and full-line ';' or
+'#' comments are supported; no inline comments. Do not duplicate keys.
+The templates use the common supported subset; not every tool uses every
+setting. Keep passwords and secrets out of profiles you publish.
+
+[NETWORK]
+NIC         RS2WIFI, NE2000, PICOMEM, 3C509 (or 3C509B).
+NICBASE     Ethernet I/O, hex 200-3E0. NE2000/PicoMEM: 20h aligned.
+            Match hardware; e.g. 320 means 320h, not decimal 320.
+IRQ         0-15, advisory hardware IRQ; Ethernet uses polling.
+IDPORT      3C509 ID port, hex 100-1F0, 10h aligned (e.g. 110).
+MACFORMAT   AUTO, PACKED, DOUBLED. PicoMEM template: PACKED.
+MAC         Optional unicast MAC, six colon-separated hex bytes.
+IP          Unique static client IPv4 address (Ethernet).
+NETMASK     Dotted-decimal IPv4 subnet mask (Ethernet).
+GATEWAY     Router IPv4 address (Ethernet).
+DNS         DNS server IPv4 address (Ethernet).
+COM         1 or 2 for RS2WiFi client. Match the physical port.
+BAUD        1200, 2400, 4800, 9600, 19200, 38400. Both ends must
+            match; 9600 is conservative. 19200 with PACE=1 has
+            worked on an XT. 38400 is experimental for DOS; a
+            Windows COMM driver may reject it.
+PACE        RS2WiFi byte delay, 0-20 ms. 0 for DOS IRQ transport.
+            LLW uses Windows COMM and a conservative minimum of 4 ms.
+IRQRX       ON/OFF (DOS only; default ON).
+IRQTX       ON/OFF (DOS only; default ON).
+            0 may cause dropped bytes or failed transfers on an XT.
+RXPACK      128 or 256; 128 portable, 256 optional DOS setting.
+            LLW retains its 128-byte receive packet limit.
+TIMEOUT     2-300 seconds (use <=60 for LLFS compatibility).
+RETRIES     0-5 for common utility compatibility.
+RETRYDELAY  0-60 seconds.
+BLOCKSIZE   File transfer block, 128, 256 or 512 bytes; not RXPACK.
+
+[SHELL]
+MODE        MANAGER (interactive), AGENT (remote control).
+HOST        LL32 IPv4 address on your LAN.
+PORT        TCP 1-65535, normally 21210 (not HTTP port 8000).
+ROOT        Nonempty share name, up to 63 chars; normally FILES.
+REQUEST     Optional requested DOS 8.3 filename; normally empty.
+
+[EXECUTION]
+ALLOWRUN    OFF (recommended), ON permits remote execution.
+JOBMEM      OFF or ON; keep OFF unless required by a workflow.
+RUNTIMEOUT  Optional legacy job setting, 0-65535; normally omit.
+OUTPUTLIMIT Optional legacy job setting, 0-65535; normally omit.
+
+[TIME]
+SERVER      NTP server hostname, 1-253 chars, e.g. pool.ntp.org.
+PORT        NTP UDP port, normally 123 (1-65535).
+UTCOFFSET   Signed minutes from UTC, -720 to 840 (0 = UTC,
+            600 = Brisbane). Adjust yourself for daylight saving.
+
+[GET]
+MAXKB       HTTP download limit in KiB, 1-65535. Template 16384.
+
+[FILESYSTEM] (LLFS only, native Ethernet)
+DRIVE       Free DOS drive letter C-Z, within LASTDRIVE.
+SHARE       Share name, normally FILES.
+READONLY    ON (recommended) or OFF. Host must also permit writes.
+TIMEOUT     2-60 seconds.
+
+[ISO]
+ENABLED     OFF. Reserved; not implemented.
+
+LL32 HOST LL.INI REFERENCE (PRIVATE)
+----------------------------
+
+This is a separate configuration file beside LL32.EXE. Do not publish
+it as a client profile. The supplied template omits ROOT and LOG so
+LL32 uses FILES and AUMGR.LOG beside the executable. That FILES folder
+must exist. If overriding paths, use absolute paths and create ROOT.
+
+[HOST]
+BIND        Local IPv4 listener address; 0.0.0.0 = all interfaces.
+PORT        Peer TCP port 1-65535, normally 21210.
+ROOT        Optional serving directory path, <=239 bytes.
+LOG         Optional log file path.
+READONLY    ON (default) or OFF; controls LLFS write permission.
+
+[NETWORK]
+TIMEOUT     2-300 seconds.
+BLOCKSIZE   128, 256 or 512 bytes.
+

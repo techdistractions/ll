@@ -132,7 +132,9 @@ if not exist DIST\LL32\LL.INI (
 for %%F in (RS2WIFI PICOMEM NE2000 3C509) do copy /y CONFIG\%%F.INI DIST\CONFIG\%%F.INI >nul || goto fail
 copy /y README.TXT DIST\README.TXT >nul || goto fail
 copy /y DOCS\DOS_COMMANDS.TXT DIST\DOS_COMMANDS.TXT >nul || goto fail
-copy /y DOCS\RELEASE_NOTES.TXT DIST\RELEASE_NOTES.TXT >nul || goto fail
+copy /y DOCS\USER_RELEASE_NOTES.TXT DIST\RELEASE_NOTES.TXT >nul || goto fail
+copy /y LLINI.TXT DIST\LLINI.TXT >nul || goto fail
+for %%F in (QUALIFICATION.TXT BUILD_AUDIT.TXT) do if exist DIST\%%F del /q DIST\%%F
 copy /y LICENSE DIST\LICENSE >nul || goto fail
 if exist LICENSES\. (
  xcopy /e /i /y LICENSES DIST\LICENSES >nul || goto fail

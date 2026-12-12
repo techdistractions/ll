@@ -1,0 +1,20 @@
+LITE LINK 0.0.37 - WHAT IS NEW
+==============================
+
+* DOS 2.x file management and Windows file creation support.
+* IRQ-accelerated RS2WiFi transfers in DOS on standard COM1/COM2.
+  RX and TX acceleration can be enabled or disabled independently.
+* Improved transfer progress, percentage, throughput and ETA.
+* Improved LLDCFG configuration editing and LL32 queue management.
+* Automatic BIOS clock recovery for older DOS environments.
+* Windows COMM transport reliability improvements.
+
+File transfers tested on a physical 8088 Sharp PC-7100 with DOS2X,
+LPTSTORE CompactFlash, Windows 2.03 and RS2WiFi at 9600 baud.
+DOS IRQ throughput measured 451 bytes/sec; Windows approximately
+200 bytes/sec. Actual speeds depend on hardware and settings.
+
+Start with README.TXT for installation and system requirements,
+LLINI.TXT for configuration, and DOS_COMMANDS.TXT for commands.
+Remote DOS jobs and LLFS require DOS 3.30+. LLFS needs native
+Ethernet. Use a trusted private network; no TLS or authentication.
