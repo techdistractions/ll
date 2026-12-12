@@ -1,64 +1,97 @@
 # Lite Link Networking
 
-**Networking for DOS and early Windows PCs — including the IBM PC/XT.**
+**Connect your DOS and early Windows PCs to a modern network.**
 
-Lite Link is a small, experimental networking suite for 8086/8088 DOS machines, real-mode Windows and a modern Windows host. It supports RS2WiFi serial modems and native Ethernet (PicoMEM, NE2000-compatible cards and 3Com 3C509B).
+Lite Link is a lightweight networking suite designed for 8086/8088 PCs, including the IBM PC/XT. Transfer files between vintage and modern computers, connect to retro internet services and browse simple HTTP websites using an RS2WiFi serial modem or native Ethernet, without a DOS packet driver.
 
-[Downloads and releases](https://github.com/techdistractions/ll/releases) · [DOS commands](DOCS/DOS_COMMANDS.TXT) · [Full manual](README.TXT) · [Build instructions](BUILD.TXT)
+[**Download latest release**](https://github.com/techdistractions/ll/releases/latest) · [User manual](README.TXT) · [LL.INI configuration guide](LLINI.TXT) · [DOS command reference](DOCS/DOS_COMMANDS.TXT)
 
-## 0.0.30 — pre-release
+## Features
 
-- Improved **DOS 2.x** compatibility for standalone network tools and HTTP transfers; DOS 2.x is also the browser target.
-- Text-mode and native graphical web browsers, with RAM-first caching, mouse and keyboard navigation, basic HTML forms and disk-space-aware downloads.
-- IRC with menus, colour/mono themes, channel lists and logging.
-- ANSI Telnet, interactive Gopher, Finger, WHOIS, diagnostics and native Ethernet TFTP.
-- One consolidated build using Open Watcom and JWasm; GNU binutils is no longer required.
+- **DOS 2.0+ support** — DOS file management, HTTP transfers and networking utilities.
+- **RS2WiFi** — Wi-Fi via serial, with interrupt-driven RX and TX on standard DOS COM1/COM2 and configurable polling fallback.
+- **Native Ethernet** — NE2000-compatible adapters, PicoMEM and 3Com 3C509B.
+- **File transfers** — two-pane file managers for DOS and early Windows, with CRC32 integrity checks, progress, throughput and ETA.
+- **Internet services** — ANSI Telnet, Gopher, IRC, Finger, WHOIS, HTTP and network diagnostics.
+- **Web browsers** — text and graphical modes, including MDA, CGA, Hercules, EGA and VGA as applicable.
+- **Emergency downloads** — standalone serial and Ethernet bootstrap utilities.
+- **Network drive** — experimental native Ethernet remote filesystem.
 
-## Programs
+## System requirements
+
+| Role | Program | Requirements |
+| --- | --- | --- |
+| Windows host / server | LL32 | Modern Windows PC with 32-bit x86 Win32 application support; Windows 10/11 recommended |
+| DOS guest | LLD and DOS utilities | 8086/8088 or later, DOS 2.0 or later |
+| Vintage Windows guest | LLW | Windows 1.01, 2.03 or 3.0 real mode on a compatible DOS PC |
+| DOS network drive | LLFS | DOS 3.30 or later, native Ethernet |
+
+The host requires an IPv4 LAN, writable file storage and private-network firewall access to TCP port 21210 (8000 for optional HTTP). Guests require sufficient conventional memory and disk space for the selected program and either supported Ethernet hardware or a configured RS2WiFi modem. LLW serial transfers use the Windows COMM driver. Remote DOS job execution requires DOS 3.30 or later.
+
+## Getting started
+
+1. Download the [binary distribution](https://github.com/techdistractions/ll/releases/latest) and extract it to a writable folder on the modern PC.
+2. Run `LL32/LL32.EXE` and put files to share in `LL32/FILES`.
+3. On the vintage PC, copy the appropriate client program and one of the supplied `CONFIG` templates as `LL.INI`: RS2WIFI, NE2000, PICOMEM or 3C509.
+4. Set `HOST` in the guest's `[SHELL]` section to the modern PC's LAN IP address. Match the COM port and baud rate or configure the Ethernet adapter. Create the configured local `ROOT` directory (the templates use `FILES`).
+5. Launch LLD from DOS or LLW from vintage Windows. On DOS 2.x, keep LL.INI in the current directory.
+
+**The host and guest use different LL.INI files.** See the [complete configuration reference](LLINI.TXT) for settings, examples and troubleshooting.
+
+For accelerated RS2WiFi transfers in LLD on standard COM1 (3F8h/IRQ4) or COM2 (2F8h/IRQ3), the guest's `[NETWORK]` settings are:
+
+```ini
+IRQRX=ON
+IRQTX=ON
+PACE=0
+```
+
+If necessary, switch to polling with both IRQ options OFF and PACE=10. LLW uses Windows COMM instead of the DOS IRQ handler.
+
+## Applications
 
 | Program | Purpose |
 | --- | --- |
-| LLD | DOS file manager and HTTP GET/PUT |
-| LLDNET | Network diagnostics and protocol utilities |
-| LLDTEL | Telnet and Gopher |
-| LLDCHAT | IRC client |
-| LLDWEB | Text-mode HTTP browser: MDA, colour and high-row text modes |
-| LLDWEBG | Graphical HTTP browser: CGA, Hercules, EGA and VGA |
-| LLDCFG | DOS configuration editor |
-| LLDTERM | Tiny serial terminal |
-| LLFS | Experimental Ethernet network drive |
-| LLW | Win16 client (Windows 1.x, 2.x and 3.x targets) |
-| LL32 | Windows host for file transfers |
-| LLDBOOTW / LLDBOOTE | Emergency serial / Ethernet downloaders |
+| LL32.EXE | Modern Windows file-transfer host |
+| LLD.EXE | DOS file manager and HTTP GET/PUT |
+| LLW.EXE | Vintage Windows file-transfer client |
+| LLDNET.EXE | Network diagnostics, time, Finger, WHOIS and Ethernet TFTP |
+| LLDTEL.EXE | ANSI Telnet and interactive Gopher |
+| LLDCHAT.EXE | IRC client with menus, themes and logging |
+| LLDWEB.EXE | Text-mode HTTP browser |
+| LLDWEBG.EXE | Graphical HTTP browser |
+| LLDCFG.EXE | DOS configuration editor |
+| LLDTERM.COM | Standalone serial terminal |
+| LLFS.EXE | Experimental Ethernet network drive |
+| LLDBOOTW.COM | RS2WiFi emergency downloader |
+| LLDBOOTE.EXE | Native Ethernet emergency downloader |
 
-## Quick start
+## Hardware tested
 
-1. Download and extract the binary release ZIP. For vintage-to-host file transfers, run `LL32/LL32.EXE` on the host and place shared files in `LL32/FILES`.
-2. Copy the appropriate template from `CONFIG` to `LL.INI` on the vintage machine. Set the COM port/baud or Ethernet address, gateway and DNS. Set the host IP for file transfers. On DOS 2.x, keep `LL.INI` in the current directory.
-3. Run the appropriate client. Examples:
+Version 0.0.37 has been tested on a physical Sharp PC-7100 (8088), using DOS2X, LPTSTORE CompactFlash, Windows 2.03 and RS2WiFi at 9600 baud.
 
-```text
-LLD GET http://192.168.1.8:8000/TEST.TXT TEST.TXT
-LLDNET /?
-LLDTEL /GOPHER HOST
-LLDCHAT /CONNECT HOST NICK
-LLDWEB /MONO http://frogfind.com/
-LLDWEBG /VGA http://frogfind.com/
-```
+| File-transfer mode | Observed throughput |
+| --- | ---: |
+| DOS IRQ (LLD, Sharp to host) | 451 B/s |
+| Windows COMM (LLW) | ~200 B/s |
+| DOS polling (earlier 0.0.36 test) | 70 B/s |
 
-LLDWEBG also detects the graphics adapter automatically. Both browsers support Tab/Shift+Tab, Enter, F7 settings and F8 cache/timing diagnostics. Text mode supports `/MONO`, `/MONOPLAIN`, `/COLOR` and supported `/25`, `/28`, `/43`, `/50` modes.
+Bidirectional DOS file transfers and Windows file transfers were confirmed. Other hardware and OS combinations may vary; these figures are not universal performance guarantees.
 
-## Compatibility and limitations
+## Documentation
 
-- 8086/8088 is the DOS CPU target. DOS 2.x improvements do **not** imply every application is qualified: the LLD interactive file manager still needs DOS 3.3+, and LLFS requires DOS 3.30.
-- HTTP only; no TLS/HTTPS, JavaScript, full CSS or EMS support in the browsers. Use trusted servers and networks. Host services lack authentication/encryption; never expose them to the public internet.
-- Mail is not included. Experimental VBE is disabled in standard builds.
-- All 13 executable targets compiled successfully in the consolidated 0.0.30 audit. One browser timing comparison warning remains; combined runtime qualification and broad hardware testing are still outstanding.
+- [User manual and installation](README.TXT)
+- [LL.INI settings and examples](LLINI.TXT)
+- [DOS commands and shortcuts](DOCS/DOS_COMMANDS.TXT)
+- [Release highlights](DOCS/USER_RELEASE_NOTES.TXT)
+- [Downloads and release history](https://github.com/techdistractions/ll/releases)
 
-## Building
+## Limitations
 
-Install Open Watcom and JWasm on the development PC, then run `MAKE` from the source root. `MAKE /CHECK` builds and generates `OUTPUT.ZIP` for development audits. Binaries are written to `DIST`. See [BUILD.TXT](BUILD.TXT) for toolchain setup.
+Use Lite Link on trusted private networks only. Host services do not provide authentication or encryption. HTTP browsers support basic HTTP/HTML, not HTTPS, JavaScript or full CSS. LLFS is experimental; keep backups. Mail is not included. Windows and DOS support varies by application and hardware.
 
-This is a work in progress. Back up important files before experimenting.
+## Source and building
 
-Source is provided under the [Unlicense](LICENSE); third-party runtime components retain their own [licenses](LICENSES/THIRDPARTY.TXT).
+Source is available under the [Unlicense](LICENSE). Third-party runtime components retain their own [licenses](LICENSES/THIRDPARTY.TXT).
+
+Build using Open Watcom and JWasm on a Windows development PC. Run `MAKE` to produce binaries in `DIST` and a separate `OUTPUT.ZIP` build audit. See [BUILD.TXT](BUILD.TXT).
