@@ -1,3 +1,14 @@
+LITE LINK 0.0.34
+================
+DOS2X startup hardening; 0.0.33 built but reported a freeze while
+starting the LLD screen. Root cause not yet confirmed. Clear direction
+flag at DOS agent / BIOS video boundaries and before direct video writes.
+Validate DTA filename termination and bound directory enumeration.
+Paint startup phases before potentially blocking directory and network
+operations; persist checkpoints in AGENT.LOG in the launch directory.
+DOS IRQ transport and LLW file creation fix are unchanged.
+Local build and physical qualification pending.
+
 LITE LINK 0.0.33
 ================
 Development revision; local Watcom build and physical qualification pending.

@@ -13,39 +13,41 @@ extern int __cdecl net_recv(void*,unsigned);
 extern void __cdecl net_close(void);
 extern u16 __cdecl net_ticks(void);
 static int dopen(const char*);
-#pragma aux dopen = "mov ax,3d00h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax];
+#pragma aux dopen = "mov ax,3d00h" "int 21h" "cld" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax];
 static int dcreate(const char*);
-#pragma aux dcreate = "mov ah,3ch" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
+#pragma aux dcreate = "mov ah,3ch" "xor cx,cx" "int 21h" "cld" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
 static int dread(int,void*,unsigned);
-#pragma aux dread = "mov ah,3fh" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
+#pragma aux dread = "mov ah,3fh" "int 21h" "cld" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
 static int dwrite(int,const void*,unsigned);
-#pragma aux dwrite = "mov ah,40h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
+#pragma aux dwrite = "mov ah,40h" "int 21h" "cld" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
 static int dclose(int);
-#pragma aux dclose = "mov ah,3eh" "int 21h" "sbb ax,ax" parm [bx] value [ax] modify [ax];
+#pragma aux dclose = "mov ah,3eh" "int 21h" "cld" "sbb ax,ax" parm [bx] value [ax] modify [ax];
 static int ddelete(const char*);
-#pragma aux ddelete = "mov ah,41h" "int 21h" "sbb ax,ax" parm [dx] value [ax] modify [ax];
+#pragma aux ddelete = "mov ah,41h" "int 21h" "cld" "sbb ax,ax" parm [dx] value [ax] modify [ax];
 static int drename(const char*,const char*);
-#pragma aux drename = "push es" "push ds" "pop es" "mov ah,56h" "int 21h" "sbb ax,ax" "pop es" parm [dx] [di] value [ax] modify [ax];
+#pragma aux drename = "push es" "push ds" "pop es" "mov ah,56h" "int 21h" "cld" "sbb ax,ax" "pop es" parm [dx] [di] value [ax] modify [ax];
 static int dchdir(const char*);
-#pragma aux dchdir = "mov ah,3bh" "int 21h" "sbb ax,ax" parm [dx] value [ax] modify [ax];
+#pragma aux dchdir = "mov ah,3bh" "int 21h" "cld" "sbb ax,ax" parm [dx] value [ax] modify [ax];
 static int dgetdir(char*);
-#pragma aux dgetdir = "mov ah,47h" "xor dl,dl" "int 21h" "sbb ax,ax" parm [si] value [ax] modify [ax dx];
+#pragma aux dgetdir = "mov ah,47h" "xor dl,dl" "int 21h" "cld" "sbb ax,ax" parm [si] value [ax] modify [ax dx];
 static u16 dgetdrive(void);
-#pragma aux dgetdrive = "mov ah,19h" "int 21h" "xor ah,ah" value [ax] modify [ax];
+#pragma aux dgetdrive = "mov ah,19h" "int 21h" "cld" "xor ah,ah" value [ax] modify [ax];
 static void dsetdrive(u16);
-#pragma aux dsetdrive = "mov ah,0eh" "int 21h" parm [dx] modify [ax];
+#pragma aux dsetdrive = "mov ah,0eh" "int 21h" "cld" parm [dx] modify [ax];
 static char original[65];static u16 originaldrive;
 static void dsetdta(void*);
-#pragma aux dsetdta = "mov ah,1ah" "int 21h" parm [dx] modify [ax];
+#pragma aux dsetdta = "mov ah,1ah" "int 21h" "cld" parm [dx] modify [ax];
 static int dfind(const char*);
-#pragma aux dfind = "mov ah,4eh" "mov cx,10h" "int 21h" "sbb ax,ax" parm [dx] value [ax] modify [ax cx];
+#pragma aux dfind = "mov ah,4eh" "mov cx,10h" "int 21h" "cld" "sbb ax,ax" parm [dx] value [ax] modify [ax cx];
 static int dnext(void);
-#pragma aux dnext = "mov ah,4fh" "int 21h" "sbb ax,ax" value [ax] modify [ax];
+#pragma aux dnext = "mov ah,4fh" "int 21h" "cld" "sbb ax,ax" value [ax] modify [ax];
 static int dmkdir(const char*);
-#pragma aux dmkdir = "mov ah,39h" "int 21h" "sbb ax,ax" parm [dx] value [ax] modify [ax];
+#pragma aux dmkdir = "mov ah,39h" "int 21h" "cld" "sbb ax,ax" parm [dx] value [ax] modify [ax];
 static u8 dta[43];static char remotecwd[64];
+/* Bounded DTA names: DOS returns a 13-byte ASCIIZ 8.3 field. */
+static int dta_name_ok(const u8 *d){unsigned i;for(i=30;i<43;i++)if(!d[i])return i>30;return 0;}
 static u16 dosversion(void);
-#pragma aux dosversion = "mov ah,30h" "int 21h" value [ax] modify [bx cx];
+#pragma aux dosversion = "mov ah,30h" "int 21h" "cld" value [ax] modify [bx cx];
 #ifdef LITELINK
 static u16 manager_mode=1;
 #else
@@ -258,7 +260,7 @@ static int sendfile(const char*name){int f,n,st;u32 size=0,sent=0,c=0xffffffffUL
 static int recvfile (void){int r;xfer_begin(0);r=lld_recvfile_raw();xfer_end(r);return r;}
 static int sendfile(const char*name){int r;xfer_begin(1);r=lld_sendfile_raw(name);xfer_end(r);return r;}
 #endif
-static int listdir(void){u8 ent[22];int rc;dsetdta(dta);rc=dfind("*.*");while(rc==0){char*name=(char*)dta+30;if(valid(name)){zero(ent,22);textcopy((char*)ent,name);copy(ent+13,dta+26,4);ent[17]=dta[21];copy(ent+18,dta+24,2);copy(ent+20,dta+22,2);if(!frameout(ENTRY,ent,22))return 0;}rc=dnext();}return statusout(RESULT,OK);}
+static int listdir(void){u8 ent[22];int rc;unsigned scanned=0;dsetdta(dta);rc=dfind("*.*");while(rc==0){char*name=(char*)dta+30;if(++scanned>4096||!dta_name_ok(dta)){logline("Directory scan invalid or exceeded 4096 entries");return statusout(RESULT,IOERR);}if(valid(name)){zero(ent,22);textcopy((char*)ent,name);copy(ent+13,dta+26,4);ent[17]=dta[21];copy(ent+18,dta+24,2);copy(ent+20,dta+22,2);if(!frameout(ENTRY,ent,22))return 0;}rc=dnext();}return statusout(RESULT,OK);}
 static int fileop(int kind){char a[13],b[13];int n,i,st=OK;unsigned len=slen(remotecwd);if(kind==RENAME){if(plen<4||plen>26)return statusout(RESULT,INVALID);n=0;while(n<plen&&payload[n])n++;if(n==plen||n>12||plen-n-1>13||payload[plen-1])return statusout(RESULT,INVALID);copy(a,payload,n+1);copy(b,payload+n+1,plen-n-1);if(!valid(a)||!valid(b))return statusout(RESULT,INVALID);if(exists(b))st=EXISTS;else if(drename(a,b)<0)st=IOERR;}
  else {if(plen<2||plen>13||payload[plen-1])return statusout(RESULT,INVALID);copy(a,payload,plen);
  if(kind==CHDIR&&same(a,".")){}
@@ -359,7 +361,7 @@ ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
  if(dchdir(root)<0){logline("Configured ROOT unavailable");screenline("Configured ROOT unavailable. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}
  if(!job_start()){logline("Job state startup failure");screenline("Job state startup failure. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}
  if(!ll_absvalid(rootabs,64)){logline("W009 local path exceeds DOS browse limit or is invalid");screenline("Configured ROOT exceeds DOS browse limit.");dsetdrive(originaldrive);dchdir(original);return 2;}
- if(manager_mode){ui_start();queue_empty_reset();}
+ if(manager_mode){ui_start();queue_empty_reset();ui_start_trace("START: manager ready; before orphan cleanup");}
  /* Remove only our reserved orphan after a prior interrupted run. */
  ddelete("AUTOUAT.$$$");
  for(attempt=0;manager_mode||attempt<=retries;attempt++){if(ui_quitting){ok=1;break;}zero(netstate,sizeof(netstate));set16(netstate+4,port);set16(netstate+6,timeout);set16(netstate+18,slen(host));copy(netstate+20,host,slen(host));set16(netstate+3912,nic);copy(netstate+3978,macoverride,slen(macoverride)+1);set16(netstate+4050,macmode);set16(netstate+4052,nictype);set16(netstate+4054,idport);copy(netstate+3996,ip,4);copy(netstate+4000,mask,4);copy(netstate+4004,gate,4);
@@ -367,6 +369,7 @@ ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
 #ifdef LLD_SHARED_RS
  ui_net_active=1;
 #endif
+ if(manager_mode&&attempt==0)ui_start_trace("START: opening transport");
  if(net_open()==0){logline(nictype==3?"RS2WIFI TCP PASS":"NIC ARP TCP PASS");screenline("TCP connected; negotiating with host...");ok=session();if(!ok){if(nictype==3)rs_report();screenline("Connection or protocol failed. See AGENT.LOG.");}}else{if(nictype==3)rs_report();lognum("NETWORK error",get16(netstate+3884));screenerror("Network connection failed",get16(netstate+3884));if(nictype==2){lognum("3Com last stage",get16(netstate+4062));lognum("3Com hardware status",get16(netstate+4060));if(get16(netstate+3884)==430)screenline("3Com active/resident driver: clean boot without packet driver.");if(get16(netstate+3884)==432)screenline("Remove MAC= override for the 3Com card.");}}if(!ok){u_connected=0;u_dirty=1;}net_close();
 #ifdef LLD_SHARED_RS
  ui_net_active=0;ui_key_count=0;ui_dispatch();
