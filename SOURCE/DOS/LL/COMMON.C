@@ -71,7 +71,7 @@ static int create(const char*s){if((ll_dos_version()&255)>=3)return create_new(s
 #ifdef LLD_FULL
 /* declarations in LLDSHARE.H */
 #else
-static u16 rs_com,rs_baud,rs_pace;
+static u16 rs_com,rs_baud,rs_pace,rs_irq_rx,rs_irq_tx;
 #endif
 static int rs_nic(const char*s){return ieq(s,"RS2WIFI");}
 static int rs_config_key(const char*k,const char*v){
@@ -80,6 +80,8 @@ static int rs_config_key(const char*k,const char*v){
 #ifdef LLD_FULL
  if(ieq(k,"RXPACK"))return number(v,&rs_rxpack,10)&&(rs_rxpack==128||rs_rxpack==256)?1:-1;
 #endif
+ if(ieq(k,"IRQRX")){if(ieq(v,"ON"))rs_irq_rx=1;else if(ieq(v,"OFF"))rs_irq_rx=0;else return -1;return 1;}
+ if(ieq(k,"IRQTX")){if(ieq(v,"ON"))rs_irq_tx=1;else if(ieq(v,"OFF"))rs_irq_tx=0;else return -1;return 1;}
  if(ieq(k,"PACE"))return number(v,&rs_pace,10)&&rs_pace<=20?1:-1;
  return 0;
 }

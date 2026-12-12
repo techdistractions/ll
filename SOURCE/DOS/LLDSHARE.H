@@ -2,7 +2,7 @@
 #ifndef LLD_SHARE_H
 #define LLD_SHARE_H
 extern int lld_shell_mode;
-extern u16 rs_rxpack;
+extern u16 rs_rxpack,rs_irq_rx,rs_irq_tx;
 extern u16 rs_com,rs_baud,rs_pace,rs_ui_waits,rs_last_frame,rs_frames,rs_waitlimit;
 extern const char *rs_phase;
 extern u8 rs_abort_safe;

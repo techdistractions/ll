@@ -17,7 +17,7 @@ ll__start:
     mov es,ax
     mov si,081h
     xor cx,cx
-    mov cl,byte ptr [080h]
+    mov cl,byte ptr ds:[080h]
     add si,cx
     mov byte ptr [si],0
     mov si,081h
@@ -236,6 +236,8 @@ ll_argsdone:
     call ll_drain
 ; Exact command sequence used by RS2NET.H. No persistent settings.
     mov si,offset ll_init1
+    call ll_cmdok
+    mov si,offset ll_initpace
     call ll_cmdok
     mov si,offset ll_retire
     call ll_sendstr
@@ -1154,13 +1156,14 @@ ll_earlyfail:
     int 021h
 ; --- Initialized data ---
 ll_init1 db "ATE0",13,0
+ll_initpace db "ATS44=20",13,0
 ll_retire db "ATH0",13,0
 ll_initlist:
     db "ATQ0",13,0,"ATV1",13,0,"ATR1",13,0,"ATX1",13,0,"AT&P0",13,0
-    db "ATS45=0",13,0,"ATS40=128",13,0,"AT&M",13,0,"AT&D",13,0,"AT&Y",13,0,"ATS44=4",13,0,"ATF3",13,0
+    db "ATS45=0",13,0,"ATS40=128",13,0,"AT&M",13,0,"AT&D",13,0,"AT&Y",13,0,"ATS44=10",13,0,"ATF3",13,0
     db 0
 ll_cleanup1 db "AT&K4",13,0
-ll_cleanup2 db "ATS44=0",13,0
+ll_cleanup2 db "ATS44=10",13,0
 ll_getprefix db "ATC",34,0
 ll_getpath db ":8000",34,13,0
 ll_att db "ATT",0

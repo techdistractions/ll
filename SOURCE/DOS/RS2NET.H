@@ -24,7 +24,7 @@ static char rs_line[96];
 /* W006: capture in RAM, report only after failure (never during UART RX). */
 RS2_LINK const char *rs_phase;
 static u16 rs_lsr,rs_txbytes,rs_rxbytes,rs_pulls,rs_empty,rs_expected,rs_got;
-RS2_LINK u16 rs_pace=4;
+RS2_LINK u16 rs_pace=0;
 RS2_LINK u16 rs_ui_waits,rs_last_frame,rs_frames;
 /* Bound local modem response waits independently of the host TCP timeout.
  * Five seconds is deliberately generous at 9600 baud with S44 pacing.
@@ -64,12 +64,16 @@ static u16 rs_biosbase(u16);
 static void rs_set_error(u16 code){rs_code=code;RS2_ERROR_HOOK(code);}
 RS2_LINK int rs_error(u16 code){rs_fault=1;rs_set_error(code);return -1;}
 RS2_LINK int rs_boundary_abort(void){rs_abort_safe=1;return rs_error(810);}
-static int rs_collect(void){u8 l=rs_in(rs_base+5),next;if(l&0x1e){rs_lsr=l;return rs_error(801);}if(l&1){next=(rs_head+1)&63;if(next==rs_tail)return rs_error(802);rs_queue[rs_head]=rs_in(rs_base);rs_head=next;}return l;}
-static int rs_tx(u8 c){u16 t=net_ticks(),now;int l;do{l=rs_collect();if(l<0)return -1;if(l&0x20){rs_out(rs_base,c);return 0;}now=net_ticks();if(!rs_closing&&(u16)(now-t)>=2&&rs_ui_wait())return rs_error(810);}while((u16)(now-t)<36);return rs_error(803);}
+#include "RS2IRQ.H"
+static int rs_collect(void){u8 l=rs_in(rs_base+5),next;if(irq_check())return -1;if(l&0x1e){rs_lsr=l;return rs_error(801);}if((l&1)&&!irq_rxon){next=(rs_head+1)&63;if(next==rs_tail)return rs_error(802);rs_queue[rs_head]=rs_in(rs_base);rs_head=next;}return l;}
+static int rs_tx(u8 c){u16 t=net_ticks(),now;int l;
+ if(irq_txon){for(;;){if(irq_check())return -1;if(!irq_rxon&&rs_collect()<0)return -1;if(irq_put(c))return 0;now=net_ticks();if((u16)(now-t)>=36)return rs_error(803);if(!rs_closing&&(u16)(now-t)>=2&&rs_ui_wait())return rs_error(810);}}do{l=rs_collect();if(l<0)return -1;if(l&0x20){rs_out(rs_base,c);return 0;}now=net_ticks();if(!rs_closing&&(u16)(now-t)>=2&&rs_ui_wait())return rs_error(810);}while((u16)(now-t)<36);return rs_error(803);}
 /* Foreground receive: queue bytes collected during TX have priority.
  * Ready bytes go directly from the UART, without copying through the ring
  * or calling the BIOS tick helper. Wait/error semantics remain bounded. */
-static int rs_rx(void){u16 t,now;u8 l,c;
+static int rs_rx(void){u16 t,now;u8 l,c;int k;
+ if(irq_rxon){t=net_ticks();for(;;){if(irq_check())return -1;k=irq_get();if(k>=0)return k;now=net_ticks();if(!rs_closing&&(u16)(now-t)>=2&&rs_ui_wait())return rs_error(810);if((u16)(now-t)>=rs_deadline)return rs_error(804);}}
+ if(irq_check())return -1;
  if(rs_head!=rs_tail){c=rs_queue[rs_tail];rs_tail=(rs_tail+1)&63;return c;}
  l=rs_in(rs_base+5);if(l&0x1e){rs_lsr=l;return rs_error(801);}if(l&1)return rs_in(rs_base);
  t=net_ticks();for(;;){l=rs_in(rs_base+5);if(l&0x1e){rs_lsr=l;return rs_error(801);}if(l&1)return rs_in(rs_base);now=net_ticks();if(!rs_closing&&(u16)(now-t)>=2&&rs_ui_wait())return rs_error(810);if((u16)(now-t)>=rs_deadline)return rs_error(804);}}
@@ -97,7 +101,9 @@ static int rs_begin(void){u16 d;rs_eof=rs_fault=rs_on=rs_closing=rs_abort_safe=0
  switch(rs_baud){case 1200:d=96;break;case 2400:d=48;break;case 4800:d=24;break;case 9600:d=12;break;case 19200:d=6;break;case 38400:d=3;break;default:return rs_error(800);}
  rs_saved_lcr=rs_in(rs_base+3);rs_out(rs_base+3,rs_saved_lcr&127);rs_saved_ier=rs_in(rs_base+1);rs_out(rs_base+1,0);rs_out(rs_base+3,128);rs_saved_div=rs_in(rs_base)|((u16)rs_in(rs_base+1)<<8);rs_out(rs_base,(u8)d);rs_out(rs_base+1,(u8)(d>>8));rs_out(rs_base+3,3);rs_saved_mcr=rs_in(rs_base+4);rs_out(rs_base+4,3);rs_on=1;rs_drain();
  /* Match the tested modem settings; no AT&W. Pull packets only when ready. */
+ if(!irq_start())logline("Nonstandard UART: IRQ unavailable, using polling.");
  if(rs_cmd("ATE0"))return -1;
+ if(rs_cmd("ATS44=20"))return -1;
  if(rs_retire())return -1;
  if(rs_cmd("ATQ0")||rs_cmd("ATV1")||rs_cmd("ATR1")||rs_cmd("ATX1")||rs_cmd("AT&P0")||rs_cmd("ATS45=0"))return -1;
  /* Pace modem-to-XT output, not the UART clock. At 9600 the original 8250
@@ -111,7 +117,7 @@ static int rs_begin(void){u16 d;rs_eof=rs_fault=rs_on=rs_closing=rs_abort_safe=0
 #endif
  if(rs_cmd("AT&M")||rs_cmd("AT&D")||rs_cmd("AT&Y"))return -1;
  rs_phase="ATS44 pacing";
- if(rs_text("ATS44=")||rs_decimal(rs_pace)||rs_tx(13)||rs_reply(0))return -1;
+ if(rs_text("ATS44=")||rs_decimal(!irq_rxon&&rs_pace<10?10:rs_pace)||rs_tx(13)||rs_reply(0))return -1;
  if(rs_cmd("ATF3"))return -1;
  return 0;}
 RS2_LINK int rs_open_socket(const char*dest,u16 tcpport,u16 dial_ticks){if(rs_begin())return -1;
@@ -137,7 +143,7 @@ RS2_LINK int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;i
 RS2_LINK void rs_close(void){if(!rs_on)return;rs_closing=1;rs_deadline=90;
  /* Only issue a command when command framing is still known. On failure,
   * leave modem for user reset rather than send bytes into unknown framing. */
- if((!rs_fault||rs_abort_safe)&&rs_id){rs_fault=0;if(!rs_cmd("ATH0")){rs_previous_id=0;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=0");}}
- rs_out(rs_base+3,128);rs_out(rs_base,(u8)rs_saved_div);rs_out(rs_base+1,(u8)(rs_saved_div>>8));rs_out(rs_base+3,rs_saved_lcr&127);rs_out(rs_base+1,rs_saved_ier);rs_out(rs_base+4,rs_saved_mcr);rs_out(rs_base+3,rs_saved_lcr);rs_on=0;rs_id=0;}
+ if((!rs_fault||rs_abort_safe)&&rs_id){rs_fault=0;if(!rs_cmd("ATH0")){rs_previous_id=0;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=10");}}
+ irq_stop();rs_out(rs_base+3,128);rs_out(rs_base,(u8)rs_saved_div);rs_out(rs_base+1,(u8)(rs_saved_div>>8));rs_out(rs_base+3,rs_saved_lcr&127);rs_out(rs_base+1,rs_saved_ier);rs_out(rs_base+4,rs_saved_mcr);rs_out(rs_base+3,rs_saved_lcr);rs_on=0;rs_id=0;}
 
 #undef RS2_LINK

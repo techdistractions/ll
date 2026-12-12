@@ -14,7 +14,7 @@ ll__start:
     push cs
     pop ds
     xor bx,bx
-    mov bl,byte ptr [080h]
+    mov bl,byte ptr ds:[080h]
     mov byte ptr [bx+081h],0
     mov si,081h
     call ll_spaces
@@ -396,7 +396,7 @@ ll_r4800 db " 4800"
 ll_r9600 db " 9600"
 ll_r19200 db "19200"
 ll_r38400 db "38400"
-ll_com dw 2
+ll_com dw 1
 ll_divisor dw 12
 ll_base dw 0
 ll_olddiv dw 0
@@ -410,7 +410,7 @@ ll_pending dw 0
 ll_echo db 0
 ll_ate0 db "ATE0",13,0
 ll_helpbar db "LLDTERM 0.0.30 F2 ATE0 F3 Echo F4 Baud F10 Quit|Baud:         | UART: E=err   0 ",0
-ll_usage_msg db "LLDTERM [COM 1-4] [1200..38400]",13,10,"Default COM2 9600",13,10,"$"
+ll_usage_msg db "LLDTERM [COM 1-4] [1200..38400]",13,10,"Default COM1 9600",13,10,"$"
 ll_port_msg db "COM port absent in BIOS table.",13,10,"$"
 ll_mode_msg db "80-column DOS text mode required.",13,10,"$"
 

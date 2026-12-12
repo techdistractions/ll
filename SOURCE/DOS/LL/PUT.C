@@ -9,7 +9,7 @@ static int pp_connect(const char*s,unsigned p){cp(host,s);port=p;setup();if(nict
 static int pp_send(const void*p,unsigned n){return (nictype==3?rs_send(p,n):net_send(p,n))==0;}
 static int pp_recv(void*p,unsigned n){u16 t=net_ticks();int r;do{r=nictype==3?rs_recv(p,n):net_recv(p,n);if(r)return r;}while((u16)(net_ticks()-t)<timeout*18);return -1;}
 static void pp_disconnect(void){if(nictype==3)rs_util_close();else net_close();}
-static void pp_progress(u32 n){if(!(n&8191UL))val("Sent bytes=",n);}
+static void pp_progress(u32 n){if(!(n&1023UL))val("Sent bytes=",n);}
 static void pp_complete(u32 n,const char*crc){val("Verified bytes=",n);cp(line,"CRC32=");cp(line+len(line),crc);say(line);}
 #include "../../SHARED/LLPUT.H"
 int __cdecl ll_main(void){const char*err;int ok=0;args();lf=logopen("LLPUT.LOG");if(lf<0)lf=create("LLPUT.LOG");if(lf>=0)seekend(lf);say("Lite Link LLPUT " LL_VERSION " - HTTP upload");if(ac!=2){LLD_FAIL(2);say("Usage: LLPUT FILE HTTP://HOST:8000/FILE");goto end;}if(ieq(av[0],"LLPUT.LOG")){LLD_FAIL(2);say("Cannot upload active log");goto end;}if(!config()){LLD_FAIL(3);say("Invalid/missing LL.INI");goto end;}err=pp_upload(av[0],av[1],limit>16777216UL?16777216UL:limit);if(err){say(err);if(eq(err,"Invalid HTTP URL"))LLD_FAIL(2);else if(eq(err,"Cannot read source")||eq(err,"File exceeds upload limit")||eq(err,"Source close failed"))LLD_FAIL(6);else if(eq(err,"Source changed during upload"))LLD_FAIL(8);else if(eq(err,"Network open failed"))LLD_FAIL(4);}else ok=1;

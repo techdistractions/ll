@@ -152,6 +152,8 @@ if(f<0)return 0;n=dread(f,inibuf,sizeof(inibuf)-1);dclose(f);if(n<1||n==sizeof(i
  if(!number(v,&tmp,0)||(tmp!=128&&tmp!=256))return 0; /* LLW keeps its 128-byte packet limit */
 #endif
  }
+ else if(same(s,"IRQRX")){if(same(v,"ON"))rs_irq_rx=1;else if(same(v,"OFF"))rs_irq_rx=0;else return 0;}
+ else if(same(s,"IRQTX")){if(same(v,"ON"))rs_irq_tx=1;else if(same(v,"OFF"))rs_irq_tx=0;else return 0;}
  else if(same(s,"PACE")){if(!number(v,&rs_pace,0)||rs_pace>20)return 0;}
  else if(same(s,"BAUD")){if(!number(v,&rs_baud,0)||(rs_baud!=1200&&rs_baud!=2400&&rs_baud!=4800&&rs_baud!=9600&&rs_baud!=19200&&rs_baud!=38400))return 0;}
  else if(same(s,"IDPORT")){if(!number(v,&idport,1)||idport<0x100||idport>0x1f0||(idport&15))return 0;}

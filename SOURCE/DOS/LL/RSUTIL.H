@@ -23,7 +23,7 @@ static int rs_ui_wait(void){return 0;}
 static int rs_ui_boundary(void){return 0;}
 #endif
 static void rs_util_close(void){
- if(rs_on&&!rs_id&&!rs_fault){rs_closing=1;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=0");}
+ if(rs_on&&!rs_id&&!rs_fault){rs_closing=1;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=10");}
  rs_close();
 }
 static int rs_hostname(const char*s){unsigned n=0;while(*s){char c=*s++;if(!((c>='0'&&c<='9')||(c>='A'&&c<='Z')||(c>='a'&&c<='z')||c=='.'||c=='-'))return 0;if(++n>253)return 0;}return n!=0;}
