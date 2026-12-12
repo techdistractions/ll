@@ -54,7 +54,7 @@ static int feedback_guard,feedback_started;static u16 feedback_tick;
  * request or a path change whose result was lost. */
 static u16 retry_left,retry_started,retry_delay,retry_attempts,last_host;
 static int recovering,interrupted,turn_mutation,header_dirty,deferred_status;
-static char deferred_text[96];
+static char deferred_text[144];
 static unsigned listed;
 static char listnames[128][13];
 static u8 listattrs[128];
@@ -134,7 +134,7 @@ void gui_progress(const char*v,const char*name,u32 done,u32 total){char b[144];s
 #ifndef LLWIN_UI_TEST
  append(b," ");dec32(b+slen(b),ll_percent(done,total));append(b,"%");speed_live_text(b);if(speed_bps&&done<total){append(b," ETA ");dec32(b+slen(b),ll_eta(done,total,speed_bps));append(b,"s");}
 #endif
- }status_now(b);if(turn_active)gui_wire_boundary();else activity();}
+ }status_now(b);if(same(v,"Preparing CRC")||same(v,"Verifying CRC"))feedback_started=0;if(turn_active)gui_wire_boundary();else activity();}
 static void dec(char*p,unsigned n){char b[6];unsigned i=0;do{b[i++]=(char)('0'+n%10);n/=10;}while(n);while(i)*p++=b[--i];*p=0;}
 static void traceval(int f,const char*s,u16 v){char b[6];dec(b,v);plat_write(f,s,slen(s));plat_write(f,b,slen(b));plat_write(f,"\r\n",2);}
 static void session_trace(int f){

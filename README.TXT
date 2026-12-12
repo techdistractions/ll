@@ -1,4 +1,4 @@
-LITE LINK 0.0.30
+LITE LINK 0.0.32
 ================
 
 Lite Link is a small networking suite for DOS and early Windows PCs.

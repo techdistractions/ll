@@ -1,4 +1,4 @@
-BUILDING LITE LINK 0.0.30
+BUILDING LITE LINK 0.0.32
 ========================
 
 Windows host tools: Open Watcom (with DOS/Windows headers and libraries)

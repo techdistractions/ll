@@ -1,3 +1,23 @@
+LITE LINK 0.0.32
+================
+Development source; local Watcom build and hardware qualification pending.
+
+0.0.31: DOS dedicated COM1/IRQ4 or COM2/IRQ3 RX/TX, independent IRQRX
+and IRQTX settings, conservative initialization, case-insensitive LLDCFG
+commands and canonical keys/enumerated values. Tested on Sharp PC-7100:
+LLD bidirectional transfer, CRC, configuration save and reload passed.
+
+0.0.32: DOS IRQ transport unchanged. LLD and LLW file-manager progress
+separates preparation, payload timing and verification; percentage and
+ETA. LLDCFG SHOW/KEYS page output, Space/Enter/Esc. LLW accepts the DOS
+IRQ flags but uses Windows COMM buffering, not raw interrupt hooks;
+block writes and PACE=0 need Windows 1/2/3 hardware qualification.
+LL32 Clear Queue discards idle resume metadata after confirmation.
+Standalone terminal and emergency bootstrap remain polling. HTTP
+utility timing is not yet aligned with file-manager timing.
+
+No compiled 0.0.32 distribution has been qualified or published yet.
+
 LITE LINK 0.0.30 - PRE-RELEASE
 ====================================
 2026-12-03 | Compared with published 0.0.29
