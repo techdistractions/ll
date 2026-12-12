@@ -14,7 +14,7 @@ static char rs_line[96];
 /* W006: capture in RAM, report only after failure (never during UART RX). */
 static const char *rs_phase;
 static u16 rs_lsr,rs_txbytes,rs_rxbytes,rs_pulls,rs_empty,rs_expected,rs_got;
-static u16 rs_pace=0;
+static u16 rs_pace=4;
 static u16 rs_ui_waits,rs_last_frame,rs_frames;
 /* Bound local modem response waits independently of the host TCP timeout.
  * Five seconds is deliberately generous at 9600 baud with S44 pacing.
@@ -74,6 +74,9 @@ static int rs_begin(void){u16 d;rs_fault=rs_on=rs_closing=rs_abort_safe=0;rs_dea
   * has no FIFO; even header parsing can take longer than one character.
   * ATS44 is supported by HAL firmware. Default conservative 4ms; 0 restores
   * unpaced operation for faster UARTs. Do not save modem configuration. */
+ /* DOS IRQ performance does not qualify early Windows COMM drivers.
+  * Keep the shared PACE=0 profile usable, with a Windows-only floor. */
+ if(rs_pace<4)rs_pace=4;
  rs_phase="ATS44 pacing";
  if(rs_text("ATS44=")||rs_decimal(rs_pace)||rs_tx(13)||rs_reply(0))return -1;
  if(rs_cmd("ATF3"))return -1;
@@ -82,13 +85,7 @@ static int rs_open_socket(const char*dest,u16 tcpport,u16 dial_ticks){if(rs_begi
  rs_phase="TCP connect";rs_deadline=dial_ticks;
  if(rs_text("ATC\"")||rs_text(dest)||rs_tx(':')||rs_decimal(tcpport)||rs_text("\"")||rs_tx(13)||rs_reply(1))return -1;
  rs_previous_id=rs_id;rs_deadline=90;return 0;}
-static int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";
-#ifndef HOST_TEST
- if(rs_tx_block(p,z))return -1;p+=z;rs_txbytes+=(u16)z;
-#else
- for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}
-#endif
- rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
+static int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
 static void rs_space(char**p){while(**p==' '||**p=='\t')++*p;}
 static int rs_field(char**p,u16*out){u16 n=0,d;rs_space(p);if(**p<'0'||**p>'9')return 0;while(**p>='0'&&**p<='9'){d=**p-'0';if(n>(65535U-d)/10)return 0;n=n*10+d;++*p;}*out=n;return 1;}
 static int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;int c;if(rs_fault||!rs_on||!rs_id)return -1;if(!n)return 0;

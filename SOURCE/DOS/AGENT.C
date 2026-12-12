@@ -55,6 +55,7 @@ static u16 manager_mode=0;
 static int ui_waiting_command;
 #endif
 static int last_file_status;static void ui_idle(void);static int ui_output(const char*);static void ui_save(void);
+static int dos_legacy;
 static u16 allowrun,jobmem,macmode,nictype,idport=0x110,macformat_seen;static char macoverride[18];
 static u16 logfd=0xffff,timeout,retries,retryticks,port,nic;
 static char root[64],request[13],host[16];
@@ -350,8 +351,9 @@ logline("LiteLink LLShell " LL_VERSION);
 logline("AUTOUAT 0.0.7 DOS polling agent");
 #endif
 ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
- if((ver&255)<3||((ver&255)==3&&(ver>>8)<30)){logline("Requires DOS 3.3+");screenline("Requires DOS 3.3+. See AGENT.LOG.");return 2;}
- if(!config()){logline("Invalid/missing configuration INI");screenline("Invalid/missing configuration INI. See AGENT.LOG.");return 2;}logline(nictype==3?"NIC=RS2WIFI pull-packet transport":nictype==2?"NIC=3C509B native byte-I/O polling":(nictype==1?"NIC=PICOMEM":"NIC=NE2000"));screenline(nictype==3?"NIC=RS2WIFI - serial pull-packet transport.":nictype==2?"NIC=3C509B - native polling, no resident driver.":(nictype==1?"NIC=PICOMEM - native polling.":"NIC=NE2000 - native polling."));screenpart("LL: Shared directory ");screenpart(root);screenpart("\r\n");originaldrive=dgetdrive();original[0]='\\';if(dgetdir(original+1)<0)return 2;
+ if((ver&255)<2){logline("Requires DOS 2.0+");screenline("Requires DOS 2.0+. See AGENT.LOG.");return 2;}
+ dos_legacy=(ver&255)<3||((ver&255)==3&&(ver>>8)<30);
+ if(!config()){logline("Invalid/missing configuration INI");screenline("Invalid/missing configuration INI. See AGENT.LOG.");return 2;}if(dos_legacy){allowrun=jobmem=0;logline("DOS 2.0-3.2: file manager enabled; remote DOS jobs disabled.");}logline(nictype==3?"NIC=RS2WIFI pull-packet transport":nictype==2?"NIC=3C509B native byte-I/O polling":(nictype==1?"NIC=PICOMEM":"NIC=NE2000"));screenline(nictype==3?"NIC=RS2WIFI - serial pull-packet transport.":nictype==2?"NIC=3C509B - native polling, no resident driver.":(nictype==1?"NIC=PICOMEM - native polling.":"NIC=NE2000 - native polling."));screenpart("LL: Shared directory ");screenpart(root);screenpart("\r\n");originaldrive=dgetdrive();original[0]='\\';if(dgetdir(original+1)<0)return 2;
  if(!job_home()){logline("Invalid control home");screenline("Invalid control home. See AGENT.LOG.");return 2;}
  if(root[1]==':'&&root[0]>='A'&&root[0]<='Z')dsetdrive(root[0]-'A');
  if(dchdir(root)<0){logline("Configured ROOT unavailable");screenline("Configured ROOT unavailable. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}

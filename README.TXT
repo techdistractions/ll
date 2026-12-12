@@ -1,4 +1,4 @@
-LITE LINK 0.0.32
+LITE LINK 0.0.33
 ================
 
 Lite Link is a small networking suite for DOS and early Windows PCs.
@@ -35,13 +35,14 @@ RELEASE_NOTES.TXT Changes and qualification status
 
 DOS clients target 8086/8088. DOS 2.x support is an important new
 target for standalone network utilities, HTTP transfers and browsers.
-On DOS below 3.30, keep LL.INI in the current directory. The LLD
-interactive shell requires DOS 3.3+; LLFS requires actual DOS 3.30.
+On DOS below 3.30, keep LL.INI in the current directory. LLD now
+permits DOS 2.0+ file management; remote DOS jobs require DOS 3.3+.
+LLW file creation has a DOS 2.x fallback. LLFS requires actual DOS 3.30.
 DOS 2.x compatibility is not fully qualified across all tools.
 LLW targets Windows 1.01,
 2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
 not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental (0.0.32; runtime qualification pending).
+machine. The current release is experimental (0.0.33; runtime qualification pending).
 All 13 targets built in the consolidated audit on 2026-12-03.
 Combined runtime qualification is still outstanding.
 
@@ -227,7 +228,8 @@ BAUD        1200, 2400, 4800, 9600, 19200, 38400. Both ends must
             match; 9600 is conservative. 19200 with PACE=1 has
             worked on an XT. 38400 is experimental for DOS; a
             Windows COMM driver may reject it.
-PACE        RS2WiFi byte delay, 0-20 ms. 0 for buffered transport.
+PACE        RS2WiFi byte delay, 0-20 ms. 0 for DOS IRQ transport.
+            LLW uses Windows COMM and a conservative minimum of 4 ms.
 IRQRX       ON/OFF (DOS only; default ON).
 IRQTX       ON/OFF (DOS only; default ON).
             0 may cause dropped bytes or failed transfers on an XT.

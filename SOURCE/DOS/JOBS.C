@@ -15,10 +15,10 @@ static int dopenrw(const char*);
 #pragma aux dopenrw = "mov ax,3d02h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax];
 static int dseekend(int);
 #pragma aux dseekend = "mov ax,4202h" "xor cx,cx" "xor dx,dx" "int 21h" "sbb ax,ax" parm [bx] value [ax] modify [ax cx dx];
-static u16 dpsp(void);
-#pragma aux dpsp = "mov ah,62h" "int 21h" "mov ax,bx" value [ax] modify [ax bx];
-static u16 dpspsize(void);
-#pragma aux dpspsize = "push es" "mov ah,62h" "int 21h" "dec bx" "mov es,bx" "mov ax,es:[3]" "pop es" value [ax] modify [ax bx];
+/* START.ASM saved the loader PSP, including on DOS 2.x. */
+extern u16 __cdecl ll_getpsp(void);
+static u16 dpspsize(u16);
+#pragma aux dpspsize = "push es" "dec ax" "mov es,ax" "mov ax,es:[3]" "pop es" parm [ax] value [ax] modify exact [ax];
 static int log_open(void){int f=dopenrw("AGENT.LOG");if(f<0)return dcreate("AGENT.LOG");if(dseekend(f)<0){dclose(f);return -1;}return f;}
 static char upper(char c){return c>='a'&&c<='z'?c-32:c;}
 static int prefixi(const char*s,const char*p){while(*p)if(upper(*s++)!=upper(*p++))return 0;return 1;}
@@ -30,9 +30,12 @@ static int writeline(int f,const char*s){return writebytes(f,s,slen(s))&&writeby
 static void hexjob(char*out,u32 id){u8 b[4];int i;const char*h="0123456789ABCDEF";set32(b,id);for(i=3;i>=0;i--){*out++=h[b[i]>>4];*out++=h[b[i]&15];}*out=0;}
 static void numtext(char*out,unsigned n){char b[6];unsigned i=0,j=0;do{b[i++]=(char)('0'+n%10);n/=10;}while(n);while(i)out[j++]=b[--i];out[j]=0;}
 static int job_home(void){unsigned n;jobhome[0]=(char)('A'+originaldrive);jobhome[1]=':';textcopy(jobhome+2,original);n=slen(jobhome);while(n>3&&jobhome[n-1]=='\\')jobhome[--n]=0;return n<64;}
-static int job_start(void){char p[80],line[40],hex[9];int f,n;u16 code;u8 ps[8];unsigned i;
+static int job_start(void){char p[80],line[40],hex[9];int f,n;u16 code;u8 ps[8];unsigned i;u16 psp;
  rootabs[0]=(char)('A'+dgetdrive());rootabs[1]=':';rootabs[2]='\\';if(dgetdir(rootabs+3)<0)return 0;
- copy(ps,"PSP3",4);set16(ps+4,dpsp());set16(ps+6,dpspsize());homepath(p,"AUPSP.DAT");f=dcreate(p);if(f<0)return 0;n=writebytes(f,ps,8);if(dclose(f)<0)n=0;if(!n)return 0;
+ /* Legacy DOS cannot use the job supervisor; leave its saved files alone.
+  * rootabs must still be initialized for browsing and transfers. */
+ if(dos_legacy)return 1;
+ psp=ll_getpsp();copy(ps,"PSP3",4);set16(ps+4,psp);set16(ps+6,dpspsize(psp));homepath(p,"AUPSP.DAT");f=dcreate(p);if(f<0)return 0;n=writebytes(f,ps,8);if(dclose(f)<0)n=0;if(!n)return 0;
  homepath(p,"AUJOB.DAT");f=dopen(p);if(f<0)return 1;n=dread(f,job_record,200);dclose(f);if(n!=200||!prefixi((char*)job_record,"AUJ3"))return 0;
  if(job_record[76]<1||job_record[76]>120||get32(job_record+8)!=(crcstep(0xffffffffUL,job_record+77,job_record[76])^0xffffffffUL))return 0;
  job_id=get32(job_record+4);job_crc=get32(job_record+8);hexjob(hex,job_id);
@@ -62,7 +65,7 @@ static int make_batch(const char*command,const char*cwd){char path[80],line[160]
 /* On success the batch and record are durable before the acceptance is sent.
  * The caller must hand off by terminating, never by EXEC from this process. */
 static int accept_job(const char*command,unsigned n,u32 id){u8 response[12];char path[80],cwd[67],checked[190];int f,err=0;unsigned i;zero(response,12);set32(response,id);
- if(!allowrun)err=1;else if(!dos_supervised())err=5;
+ if(dos_legacy||!allowrun)err=1;else if(!dos_supervised())err=5;
 #ifdef LITELINK
  else if(!control_exists("LLSTART.BAT"))err=5;
 #else

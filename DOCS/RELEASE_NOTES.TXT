@@ -1,3 +1,23 @@
+LITE LINK 0.0.33
+================
+Development revision; local Watcom build and physical qualification pending.
+
+LLD: allow DOS 2.0+ file-manager startup. Use the saved loader PSP for
+supervisor metadata; on DOS 2.0-3.2 disable remote DOS jobs and bypass
+their startup metadata, without removing saved jobs. Keep root/path and
+queue initialization and file-transfer CRC checks. DOS IRQ engine unchanged.
+
+LLW: use DOS 2.x compatible create-new fallback, checking for definite
+file absence before legacy create. Retain the Windows COMM driver and
+128-byte RX packet framing; return to byte-wise COMM submission and
+apply a Windows-only 4ms minimum pacing as a conservative diagnostic
+baseline. Shared DOS PACE=0 stays unchanged in LL.INI. The reported
+interrupted transfer has not yet been reproduced; LLWIN.LOG is needed
+if the issue persists. Keep file integrity and no automatic replay.
+
+LLFS still requires DOS 3.30. No runtime qualification claimed.
+All normal builds collect OUTPUT.ZIP.
+
 LITE LINK 0.0.32
 ================
 Watcom/JWasm build passed for all thirteen executables on 2026-12-12.

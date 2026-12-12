@@ -5,6 +5,15 @@ int raw_open(const char*);
 #pragma aux raw_open="mov ax,3d00h" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax];
 int raw_create(const char*);
 #pragma aux raw_create="mov ax,5b00h" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
+/* DOS 2.x does not implement create-new (5Bh). Only fall back after
+ * a definite file-not-found result (2), never on access/path errors.
+ * This is not atomic on DOS 2.x; keep the staging/rename checks. */
+static unsigned plat_dos_version(void);
+#pragma aux plat_dos_version="mov ax,3000h" "int 21h" value [ax] modify [ax bx cx];
+static int raw_attr_status(const char*);
+#pragma aux raw_attr_status="mov ax,4300h" "int 21h" "jc short L" "xor ax,ax" "L:" parm [dx] value [ax] modify [ax cx];
+static int raw_create_legacy(const char*);
+#pragma aux raw_create_legacy="mov ah,3ch" "xor cx,cx" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [dx] value [ax] modify [ax cx];
 int raw_read(int,void*,unsigned);
 #pragma aux raw_read="mov ah,3fh" "int 21h" "jnc short L" "mov ax,-1" "L:" parm [bx] [dx] [cx] value [ax] modify [ax];
 int raw_write(int,const void*,unsigned);
@@ -34,7 +43,7 @@ static int findnext(void);
 #pragma aux findnext="mov ah,4fh" "int 21h" "sbb ax,ax" value [ax] modify [ax];
 int plat_find(unsigned char *dta,const char *pattern,int first){void __far *old=getdta();int r;setdta((void __far *)dta);r=first?findfirst(pattern):findnext();setdta(old);return r;}
 int plat_open(const char*p){return raw_open(p);}
-int plat_create(const char*p){return raw_create(p);}
+int plat_create(const char*p){if((plat_dos_version()&255)>=3)return raw_create(p);if(raw_attr_status(p)!=2)return -1;return raw_create_legacy(p);}
 int plat_read(int f,void*p,unsigned n){return raw_read(f,p,n);}
 int plat_write(int f,const void*p,unsigned n){return raw_write(f,p,n);}
 int plat_close(int f){return raw_close(f);}
