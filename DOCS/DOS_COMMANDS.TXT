@@ -1,4 +1,4 @@
-LITE LINK DOS COMMANDS - 0.0.34
+LITE LINK DOS COMMANDS - 0.0.35
 ================================
 Current commands; use the program help for details.
 LLD [/SHELL]                      Two-pane file transfer shell
@@ -39,6 +39,7 @@ LLDWEBG [/AUTO|/CGA|/HERC|/EGA|/VGA] [URL|HTMLFILE]
   Alt/Ctrl+B/N/O/R/S/U/Q: Back/Next/Open/Reload/Search/Setup/Quit.
   DOS 2.x: keep LL.INI in current directory. LLD shell allows DOS 2.0+.
   Remote DOS jobs require DOS 3.3+; LLFS still requires DOS 3.30.
+  LLD shell on DOS 2.0-3.2 selects RS2WiFi polling automatically.
 LLDTERM [COM] [BAUD]               Standalone small serial terminal
 LLDCFG                             Offline configuration editor
 LLFS                              Experimental remote file system

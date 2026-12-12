@@ -1,3 +1,20 @@
+LITE LINK 0.0.35
+================
+Development revision: build and hardware test pending.
+
+Sharp PC-7100 DOS2X reports DOS 2.11 (2818 = 0B02h). The 0.0.34
+AGENT.LOG reaches "START: opening transport" on both attempts.
+The polling LLDBOOTW utility works on the same system.
+
+LLD interactive shell on DOS 2.0-3.2 automatically bypasses serial
+IRQ installation and uses existing polling transport, with its existing
+safe minimum RX pacing. INI remains unchanged. Before the first
+connection verify BIOS clock progress with a bounded loop and render
+the effective mode; save checkpoints to AGENT.LOG. DOS 3.3+ retains
+configured IRQ acceleration. LLW DOS2 file-creation fix retained.
+This is isolation of the suspected interrupt-path fault, not proof of
+the underlying cause; legacy IRQ performance needs later qualification.
+
 LITE LINK 0.0.34
 ================
 DOS2X startup hardening; 0.0.33 built but reported a freeze while

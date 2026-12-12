@@ -336,6 +336,9 @@ hello[13]=(resume_pending?2:(request[0]?1:0))|(manager_mode?LL_CAP_MANAGER:0);
  else if(k==PUT){if(!recvfile())return 0;u_refresh=1;}
  else if(k==GET){if(!get_request())return 0;}
  else return 0;}}
+/* On legacy DOS verify the clock used by all serial timeouts before
+ * touching the UART. A stopped clock must not cause an infinite wait. */
+static int legacy_clock_ready(void){u16 t=net_ticks(),i,j;for(i=0;i<4;i++)for(j=0;j<65535U;j++)if(net_ticks()!=t)return 1;return 0;}
 int __cdecl agent_main(void){u16 attempt,ver;int ok=0;
 #ifdef LITELINK
 screenline("LiteLink LLShell " LL_VERSION);
@@ -355,7 +358,8 @@ logline("AUTOUAT 0.0.7 DOS polling agent");
 ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
  if((ver&255)<2){logline("Requires DOS 2.0+");screenline("Requires DOS 2.0+. See AGENT.LOG.");return 2;}
  dos_legacy=(ver&255)<3||((ver&255)==3&&(ver>>8)<30);
- if(!config()){logline("Invalid/missing configuration INI");screenline("Invalid/missing configuration INI. See AGENT.LOG.");return 2;}if(dos_legacy){allowrun=jobmem=0;logline("DOS 2.0-3.2: file manager enabled; remote DOS jobs disabled.");}logline(nictype==3?"NIC=RS2WIFI pull-packet transport":nictype==2?"NIC=3C509B native byte-I/O polling":(nictype==1?"NIC=PICOMEM":"NIC=NE2000"));screenline(nictype==3?"NIC=RS2WIFI - serial pull-packet transport.":nictype==2?"NIC=3C509B - native polling, no resident driver.":(nictype==1?"NIC=PICOMEM - native polling.":"NIC=NE2000 - native polling."));screenpart("LL: Shared directory ");screenpart(root);screenpart("\r\n");originaldrive=dgetdrive();original[0]='\\';if(dgetdir(original+1)<0)return 2;
+ if(!config()){logline("Invalid/missing configuration INI");screenline("Invalid/missing configuration INI. See AGENT.LOG.");return 2;}if(dos_legacy){allowrun=jobmem=0;logline("DOS 2.0-3.2: file manager enabled; remote DOS jobs disabled.");
+ if(nictype==3){rs_irq_rx=rs_irq_tx=0;logline("Legacy DOS RS2WIFI: polling; serial IRQ hooks disabled.");}}logline(nictype==3?"NIC=RS2WIFI pull-packet transport":nictype==2?"NIC=3C509B native byte-I/O polling":(nictype==1?"NIC=PICOMEM":"NIC=NE2000"));screenline(nictype==3?"NIC=RS2WIFI - serial pull-packet transport.":nictype==2?"NIC=3C509B - native polling, no resident driver.":(nictype==1?"NIC=PICOMEM - native polling.":"NIC=NE2000 - native polling."));screenpart("LL: Shared directory ");screenpart(root);screenpart("\r\n");originaldrive=dgetdrive();original[0]='\\';if(dgetdir(original+1)<0)return 2;
  if(!job_home()){logline("Invalid control home");screenline("Invalid control home. See AGENT.LOG.");return 2;}
  if(root[1]==':'&&root[0]>='A'&&root[0]<='Z')dsetdrive(root[0]-'A');
  if(dchdir(root)<0){logline("Configured ROOT unavailable");screenline("Configured ROOT unavailable. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}
@@ -369,7 +373,14 @@ ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
 #ifdef LLD_SHARED_RS
  ui_net_active=1;
 #endif
- if(manager_mode&&attempt==0)ui_start_trace("START: opening transport");
+ if(manager_mode&&attempt==0){
+  if(dos_legacy&&nictype==3){
+   ui_note("DOS 2.x compatibility: checking BIOS clock...");ui_render();ui_start_trace("START: legacy clock check");
+   if(!legacy_clock_ready()){ui_start_trace("START: BIOS clock stalled; UART not opened");break;}
+   ui_note("RS2WiFi: connecting in DOS 2.x polling mode");ui_render();
+   ui_start_trace("START: legacy clock OK; opening polling transport");
+  }else ui_start_trace("START: opening transport");
+ }
  if(net_open()==0){logline(nictype==3?"RS2WIFI TCP PASS":"NIC ARP TCP PASS");screenline("TCP connected; negotiating with host...");ok=session();if(!ok){if(nictype==3)rs_report();screenline("Connection or protocol failed. See AGENT.LOG.");}}else{if(nictype==3)rs_report();lognum("NETWORK error",get16(netstate+3884));screenerror("Network connection failed",get16(netstate+3884));if(nictype==2){lognum("3Com last stage",get16(netstate+4062));lognum("3Com hardware status",get16(netstate+4060));if(get16(netstate+3884)==430)screenline("3Com active/resident driver: clean boot without packet driver.");if(get16(netstate+3884)==432)screenline("Remove MAC= override for the 3Com card.");}}if(!ok){u_connected=0;u_dirty=1;}net_close();
 #ifdef LLD_SHARED_RS
  ui_net_active=0;ui_key_count=0;ui_dispatch();

@@ -1,4 +1,4 @@
-LITE LINK 0.0.34
+LITE LINK 0.0.35
 ================
 
 Lite Link is a small networking suite for DOS and early Windows PCs.
@@ -37,12 +37,14 @@ DOS clients target 8086/8088. DOS 2.x support is an important new
 target for standalone network utilities, HTTP transfers and browsers.
 On DOS below 3.30, keep LL.INI in the current directory. LLD now
 permits DOS 2.0+ file management; remote DOS jobs require DOS 3.3+.
+On DOS below 3.30 the LLD shell automatically uses RS2WiFi polling,
+regardless of the INI IRQ settings, pending hardware IRQ qualification.
 LLW file creation has a DOS 2.x fallback. LLFS requires actual DOS 3.30.
 DOS 2.x compatibility is not fully qualified across all tools.
 LLW targets Windows 1.01,
 2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
 not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental (0.0.34; runtime qualification pending).
+machine. The current release is experimental (0.0.35; runtime qualification pending).
 All 13 targets built in the consolidated audit on 2026-12-03.
 Combined runtime qualification is still outstanding.
 

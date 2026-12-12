@@ -1174,7 +1174,7 @@ ll_contentlength db "content-length:",0
 ll_transferencoding db "transfer-encoding:",0
 ll_contentencoding db "content-encoding:",0
 ll_stage db "LLBOOT.$$$",0
-ll_banner db "LLDBOOTW 0.0.34",13,10,"$"
+ll_banner db "LLDBOOTW 0.0.35",13,10,"$"
 ll_requesting db "GET... $"
 ll_progressmsg db 13,"GET... $"
 ll_checking db 13,10,"CHECK... $"
