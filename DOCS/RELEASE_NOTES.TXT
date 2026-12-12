@@ -1,3 +1,16 @@
+LITE LINK 0.0.37
+================
+Development revision. Local build and physical qualification pending.
+
+The user reports that 0.0.36 progresses through clock checks and appears
+to work on the Sharp PC-7100. Exact recovery path not yet confirmed
+from AGENT.LOG. Restore configured serial IRQ RX/TX under DOS2X, using
+the existing driver without changes. Keep 0.0.36 clock diagnostics,
+guarded recovery and preserved video mode. Record configured IRQ modes
+and clock snapshots after connection and close. Check clock progress
+before entering timed retry after failed legacy DOS connections.
+Both IRQ settings OFF remain the explicit polling fallback.
+
 LITE LINK 0.0.36
 ================
 Diagnostic development revision. Build and hardware qualification pending.

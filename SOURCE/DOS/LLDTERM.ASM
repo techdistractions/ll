@@ -409,7 +409,7 @@ ll_coloff dw 0
 ll_pending dw 0
 ll_echo db 0
 ll_ate0 db "ATE0",13,0
-ll_helpbar db "LLDTERM 0.0.36 F2 ATE0 F3 Echo F4 Baud F10 Quit|Baud:         | UART: E=err   0 ",0
+ll_helpbar db "LLDTERM 0.0.37 F2 ATE0 F3 Echo F4 Baud F10 Quit|Baud:         | UART: E=err   0 ",0
 ll_usage_msg db "LLDTERM [COM 1-4] [1200..38400]",13,10,"Default COM1 9600",13,10,"$"
 ll_port_msg db "COM port absent in BIOS table.",13,10,"$"
 ll_mode_msg db "80-column DOS text mode required.",13,10,"$"
