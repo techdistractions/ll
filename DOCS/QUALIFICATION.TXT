@@ -1,0 +1,43 @@
+LITE LINK 0.0.37 - QUALIFICATION
+================================
+Date: 2026-12-12
+Tested code baseline: 9cd0dbc910e2ffc96d33be36d6fe1087a70aa2e9
+Test operator: project hardware tester, physical Sharp PC-7100 (8088).
+Environment: DOS2X reporting DOS 2.11, LPTSTORE CompactFlash,
+Windows 2.03 real mode, RS2WiFi COM1, 9600 baud, LL32 0.0.37.
+DOS configuration: IRQRX=ON, IRQTX=ON, PACE=0.
+
+HARDWARE RESULTS
+----------------
+LLD startup and IRQ transfers: PASS (tester confirmed).
+LLD Sharp -> PC: PASS, LL32 screenshot shows RX FILE.EXE PASS CRC verified,
+4096/4096 B, 9078 ms, 451 B/s; local CRC32 DA80E34F.
+LLD PC -> Sharp: PASS (tester confirmed reverse transfer; no separate
+timing or CRC log supplied).
+LPTSTORE CF re-enabled: PASS (tester confirmed integrated use).
+LLW under Windows 2.03 with CF: PASS (tester confirmed).
+LLW throughput: approximately 200 B/s (tester observation; no raw timing
+or independent CRC result supplied).
+0.0.36 polling baseline: 4096-byte receive, 70 B/s, CRC OK, EXIT PASS.
+Not a same-direction benchmark comparison.
+
+CLOCK DIAGNOSTIC (0.0.36 AGENT(2).LOG)
+-------------------------------------
+Entry IF=1. Before UI IF=0. PIC IMR=BC, IRQ0 not masked.
+Precheck stalled with IF=0. Foreground STI restored tick, IF=1.
+TCP and handshake passed. Initial polling receive hit UART LSR=99,
+RS2 error 801 (overrun); reconnect succeeded.
+RX NOWSHL.EXE 4096/4096, 70 B/s, 58.0s, CRC OK. EXIT PASS.
+No speculative EOI, interrupt vector replacement or PIT reprogramming.
+Cause of IF loss not isolated. 0.0.37 retains recovery and diagnostics.
+
+RELEASE BOUNDARIES
+------------------
+No executable source changes after the tested 0.0.37 code commit.
+Documentation-only qualification update.
+Final 0.0.37 OUTPUT.ZIP / all thirteen executable hashes not yet
+available to the assistant for verification. Do not substitute prior
+version binaries. Other Windows versions, network adapters, remote
+jobs and ancillary utilities not newly qualified in this cycle.
+Keep DOS transport frozen. Windows COMM reliability baseline retained;
+LLW speed optimization deferred to a later revision if requested.

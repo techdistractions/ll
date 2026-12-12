@@ -41,6 +41,8 @@ LLDWEBG [/AUTO|/CGA|/HERC|/EGA|/VGA] [URL|HTMLFILE]
   Remote DOS jobs require DOS 3.3+; LLFS still requires DOS 3.30.
   LLD shell on DOS 2.0-3.2 checks the BIOS clock before RS2WiFi and
   honours IRQRX and IRQTX; both OFF selects polling.
+  Sharp PC-7100 DOS2X IRQ transfers qualified in 0.0.37. LLW with
+  Windows 2.03 and LPTSTORE CF also confirmed working.
 LLDTERM [COM] [BAUD]               Standalone small serial terminal
 LLDCFG                             Offline configuration editor
 LLFS                              Experimental remote file system

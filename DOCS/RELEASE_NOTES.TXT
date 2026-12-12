@@ -1,15 +1,28 @@
 LITE LINK 0.0.37
 ================
-Development revision. Local build and physical qualification pending.
+2026-12-12 | Hardware-qualified file-transfer baseline.
 
-The user reports that 0.0.36 progresses through clock checks and appears
-to work on the Sharp PC-7100. Exact recovery path not yet confirmed
-from AGENT.LOG. Restore configured serial IRQ RX/TX under DOS2X, using
-the existing driver without changes. Keep 0.0.36 clock diagnostics,
-guarded recovery and preserved video mode. Record configured IRQ modes
-and clock snapshots after connection and close. Check clock progress
-before entering timed retry after failed legacy DOS connections.
-Both IRQ settings OFF remain the explicit polling fallback.
+Sharp PC-7100 (8088), DOS2X reporting DOS 2.11, LPTSTORE CompactFlash,
+RS2WiFi COM1 at 9600 baud, Windows 2.03 real mode.
+
+* LLD DOS 2.x file manager and guarded BIOS tick recovery.
+* IRQ RX/TX restored under DOS2X; both settings OFF selects polling.
+* LLD bidirectional transfer passed on hardware. Sharp-to-PC:
+  4096 bytes, 9078 ms, 451 B/s, CRC32 DA80E34F verified by LL32.
+  Reverse direction confirmed by tester.
+* LLW DOS 2.x file-creation fallback works under Windows 2.03.
+  CF enabled; LLD and LLW working together with LPTSTORE.
+  LLW approximately 200 B/s (tester observation).
+* Keep 4 ms Windows COMM pacing and byte-wise writes for reliability.
+* Keep clock checkpoints and foreground STI recovery. 0.0.36 log
+  showed IF=0 before UI, timer stall and successful STI recovery,
+  followed by a CRC-verified polling transfer. Exact offending DOS/BIOS
+  call not isolated. IRQ0 unmask fallback was not needed in that log.
+
+Freeze this code baseline; further LLW optimization deferred. No
+claim of exhaustive compatibility. Remote jobs still require DOS 3.3+;
+LLFS requires actual DOS 3.30. This records hardware test results, not
+independent verification of the complete 0.0.37 build archive.
 
 LITE LINK 0.0.36
 ================

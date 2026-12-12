@@ -37,17 +37,21 @@ DOS clients target 8086/8088. DOS 2.x support is an important new
 target for standalone network utilities, HTTP transfers and browsers.
 On DOS below 3.30, keep LL.INI in the current directory. LLD now
 permits DOS 2.0+ file management; remote DOS jobs require DOS 3.3+.
-On DOS below 3.30 LLD checks/recoveries BIOS clock progress before
+On DOS below 3.30 LLD checks and recovers BIOS clock progress before
 opening RS2WiFi and honours IRQRX/IRQTX. Set both OFF for polling.
-The IRQ mode on DOS2X requires hardware qualification.
 LLW file creation has a DOS 2.x fallback. LLFS requires actual DOS 3.30.
-DOS 2.x compatibility is not fully qualified across all tools.
-LLW targets Windows 1.01,
-2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
-not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental (0.0.37; runtime qualification pending).
-All 13 targets built in the consolidated audit on 2026-12-03.
-Combined runtime qualification is still outstanding.
+
+0.0.37 is the hardware-qualified baseline for file transfers on the
+Sharp PC-7100 (8088), DOS2X reporting DOS 2.11, LPTSTORE CompactFlash,
+and Windows 2.03 real mode with RS2WiFi at 9600 baud. LLD transfers
+passed in both directions; Sharp-to-PC measured 451 B/s with CRC32
+verified. LLW transfers worked with the CF enabled, at approximately
+200 B/s as reported by the hardware tester. The DOS IRQ path is frozen
+and LLW retains conservative Windows COMM pacing for reliability.
+
+Other DOS 2.x implementations, Windows 1.01/3.0, other machines and
+all ancillary utilities remain design targets, not exhaustively qualified.
+See QUALIFICATION.TXT in the source DOCS directory for evidence and scope.
 
 2. QUICK START: WINDOWS HOST
 ----------------------------
