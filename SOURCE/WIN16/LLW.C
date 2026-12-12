@@ -115,6 +115,7 @@ static int speed_active,speed_good;static u32 speed_bytes;
 #define speed_end_op(a) ((void)0)
 #define speed_rate_text(a) ((void)0)
 #define speed_live_text(a) ((void)0)
+#define speed_stage(a,b) ((void)0)
 #define speed_log() 1
 #endif
 static int autoconnect;
@@ -128,7 +129,12 @@ void gui_wire_boundary(void){u16 now;if(http_active){http_boundary();return;}if(
  activity();if(rx_on&&rxlight)UpdateWindow(rxlight);if(tx_on&&txlight)UpdateWindow(txlight);
  feedback_guard=0;
 }
-void gui_progress(const char*v,const char*name,u32 done,u32 total){char b[96];if(speed_active)speed_bytes=done;textcopy(b,v);append(b," ");append(b,name);append(b," | ");dec32(b+slen(b),done);append(b," / ");dec32(b+slen(b),total);append(b," B");speed_live_text(b);status_now(b);if(turn_active)gui_wire_boundary();else activity();}
+void gui_progress(const char*v,const char*name,u32 done,u32 total){char b[144];speed_stage(v,done);if(speed_active)speed_bytes=done;textcopy(b,v);append(b," ");append(b,name);
+ if(!same(v,"Preparing CRC")&&!same(v,"Verifying CRC")){append(b," | ");dec32(b+slen(b),done);append(b," / ");dec32(b+slen(b),total);append(b," B");
+#ifndef LLWIN_UI_TEST
+ append(b," ");dec32(b+slen(b),ll_percent(done,total));append(b,"%");speed_live_text(b);if(speed_bps&&done<total){append(b," ETA ");dec32(b+slen(b),ll_eta(done,total,speed_bps));append(b,"s");}
+#endif
+ }status_now(b);if(turn_active)gui_wire_boundary();else activity();}
 static void dec(char*p,unsigned n){char b[6];unsigned i=0;do{b[i++]=(char)('0'+n%10);n/=10;}while(n);while(i)*p++=b[--i];*p=0;}
 static void traceval(int f,const char*s,u16 v){char b[6];dec(b,v);plat_write(f,s,slen(s));plat_write(f,b,slen(b));plat_write(f,"\r\n",2);}
 static void session_trace(int f){

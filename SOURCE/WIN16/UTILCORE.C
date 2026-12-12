@@ -11,7 +11,7 @@ static int util_options(void){int f,n,sec=0;char *s,*e,*v;u16 kb;u8 d[4];copy(d,
 /* Boot explicitly selects a dedicated, disconnected RS2WIFI modem, no INI.
  * GET uses the qualified full LL.INI and retains all four NIC choices. */
 int util_open(const char*dest,u16 tcpport,int boot,u16 com,u16 baud){unsigned n=slen(dest);fault.valid=0;if(!n||n>253||!tcpport)return 0;
- if(boot){if(com<1||com>2||(baud!=1200&&baud!=2400&&baud!=4800&&baud!=9600&&baud!=19200&&baud!=38400))return 0;nictype=3;rs_com=com;rs_baud=baud;rs_pace=4;timeout=540;configured_pace=rs_pace;http_max=16777216UL;zero(netstate,sizeof(netstate));}
+ if(boot){if(com<1||com>2||(baud!=1200&&baud!=2400&&baud!=4800&&baud!=9600&&baud!=19200&&baud!=38400))return 0;nictype=3;rs_com=com;rs_baud=baud;rs_pace=0;timeout=540;configured_pace=rs_pace;http_max=16777216UL;zero(netstate,sizeof(netstate));}
  else{if(!core_config())return 0;
  #include "DOSSETUP.H"
  if(!util_options())return 0;}

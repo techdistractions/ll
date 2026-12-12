@@ -35,5 +35,11 @@ static int win_comm_open(u16 com,u16 baud){HMODULE h;DCB d;char portname[]="COM1
  * may have transferred bytes: never retry a partially accepted operation. */
 static int win_comm_read(u8*p,unsigned n){COMSTAT s;int e,r;if(win_cid<0)return -1;e=wc_err(win_cid,&s);if(e){win_comm_error=(u16)e;return -1;}if(!s.cbInQue)return 0;if(n>s.cbInQue)n=s.cbInQue;r=wc_read(win_cid,p,(int)n);e=wc_err(win_cid,&s);if(r<0||e||r>(int)n){win_comm_error=e?(u16)e:0xff04;return -1;}return r;}
 static int win_comm_write(u8 c){COMSTAT s;int e,r;if(win_cid<0)return -1;r=wc_write(win_cid,&c,1);if(r==1)return 1;e=wc_err(win_cid,&s);if(r<0||e||r>1){win_comm_error=e?(u16)e:0xff05;return -1;}return 0;}
+/* Positive partial writes consume only the accepted prefix. Negative or
+ * driver-error results make the stream ambiguous and must not be retried. */
+static int win_comm_write_block(const u8 *p,unsigned n){COMSTAT s;int r,e;if(win_cid<0)return -1;
+ r=wc_write(win_cid,p,(int)n);e=wc_err(win_cid,&s);
+ if(r<0||e||r>(int)n){win_comm_error=e?(u16)e:0xff05;return -1;}return r;
+}
 static int win_comm_close(void){int r=0;if(win_cid>=0){r=wc_close(win_cid);if(r)win_comm_error=(u16)r;win_cid=-1;}return r;}
 #endif

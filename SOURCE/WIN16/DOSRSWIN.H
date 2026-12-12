@@ -14,7 +14,7 @@ static char rs_line[96];
 /* W006: capture in RAM, report only after failure (never during UART RX). */
 static const char *rs_phase;
 static u16 rs_lsr,rs_txbytes,rs_rxbytes,rs_pulls,rs_empty,rs_expected,rs_got;
-static u16 rs_pace=4;
+static u16 rs_pace=0;
 static u16 rs_ui_waits,rs_last_frame,rs_frames;
 /* Bound local modem response waits independently of the host TCP timeout.
  * Five seconds is deliberately generous at 9600 baud with S44 pacing.
@@ -67,6 +67,7 @@ static int rs_retire(void){
 static int rs_begin(void){u16 d;rs_fault=rs_on=rs_closing=rs_abort_safe=0;rs_deadline=90;rs_waitlimit=RS_TRANSFER_TICKS;rs_set_error(0);rs_pos=rs_len=rs_id=0;rs_lsr=rs_txbytes=rs_rxbytes=rs_pulls=rs_empty=rs_expected=rs_got=0;rs_ui_waits=rs_frames=0;rs_last_frame=65535;rs_line[0]=0;rs_phase="UART init";rs_phase="Win16 COMM open";if(!win_comm_open(rs_com,rs_baud))return rs_error(800);rs_on=1;if(rs_drain())return -1;
  /* Match the tested modem settings; no AT&W. Pull packets only when ready. */
  if(rs_cmd("ATE0"))return -1;
+ if(rs_cmd("ATS44=20"))return -1;
  if(rs_retire())return -1;
  if(rs_cmd("ATQ0")||rs_cmd("ATV1")||rs_cmd("ATR1")||rs_cmd("ATX1")||rs_cmd("AT&P0")||rs_cmd("ATS45=0")||rs_cmd("ATS40=128")||rs_cmd("AT&M")||rs_cmd("AT&D")||rs_cmd("AT&Y"))return -1;
  /* Pace modem-to-XT output, not the UART clock. At 9600 the original 8250
@@ -81,7 +82,13 @@ static int rs_open_socket(const char*dest,u16 tcpport,u16 dial_ticks){if(rs_begi
  rs_phase="TCP connect";rs_deadline=dial_ticks;
  if(rs_text("ATC\"")||rs_text(dest)||rs_tx(':')||rs_decimal(tcpport)||rs_text("\"")||rs_tx(13)||rs_reply(1))return -1;
  rs_previous_id=rs_id;rs_deadline=90;return 0;}
-static int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
+static int rs_send(const void*data,unsigned n){const u8*p=data;unsigned z,i;if(rs_fault||!rs_on||!rs_id)return -1;while(n){z=n>128?128:n;rs_phase="ATT command";if(rs_text("ATT")||rs_decimal(z)||rs_tx(13))return -1;rs_phase="ATT binary TX";
+#ifndef HOST_TEST
+ if(rs_tx_block(p,z))return -1;p+=z;rs_txbytes+=(u16)z;
+#else
+ for(i=0;i<z;i++){if(rs_tx(*p++))return -1;++rs_txbytes;}
+#endif
+ rs_phase="ATT response";if(rs_reply(0))return -1;if(rs_ui_boundary())return rs_boundary_abort();n-=z;}return 0;}
 static void rs_space(char**p){while(**p==' '||**p=='\t')++*p;}
 static int rs_field(char**p,u16*out){u16 n=0,d;rs_space(p);if(**p<'0'||**p>'9')return 0;while(**p>='0'&&**p<='9'){d=**p-'0';if(n>(65535U-d)/10)return 0;n=n*10+d;++*p;}*out=n;return 1;}
 static int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;int c;if(rs_fault||!rs_on||!rs_id)return -1;if(!n)return 0;
@@ -93,5 +100,5 @@ static int rs_recv(void*data,unsigned n){u8*p=data;u16 id,len,check,i;char*s;int
 static void rs_close(void){if(!rs_on)return;rs_closing=1;rs_deadline=90;
  /* Only issue a command when command framing is still known. On failure,
   * leave modem for user reset rather than send bytes into unknown framing. */
- if((!rs_fault||rs_abort_safe)&&rs_id){rs_fault=0;if(!rs_cmd("ATH0")){rs_previous_id=0;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=0");}}
+ if((!rs_fault||rs_abort_safe)&&rs_id){rs_fault=0;if(!rs_cmd("ATH0")){rs_previous_id=0;(void)rs_cmd("AT&K4");if(!rs_fault)(void)rs_cmd("ATS44=10");}}
  if(win_comm_close()){rs_fault=1;rs_set_error(811);}rs_on=0;rs_id=0;}

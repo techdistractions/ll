@@ -24,6 +24,7 @@ if(f<0)return 0;n=dread(f,inibuf,sizeof(inibuf)-1);dclose(f);if(n<1||n==sizeof(i
  if(!number(v,&tmp,0)||(tmp!=128&&tmp!=256))return 0; /* LLW keeps its 128-byte packet limit */
 #endif
  }
+ else if(same(s,"IRQRX")||same(s,"IRQTX")){if(!same(v,"ON")&&!same(v,"OFF"))return 0; /* DOS-only IRQ toggles; Windows owns COMM interrupts. */}
  else if(same(s,"PACE")){if(!number(v,&rs_pace,0)||rs_pace>20)return 0;}
  else if(same(s,"BAUD")){if(!number(v,&rs_baud,0)||(rs_baud!=1200&&rs_baud!=2400&&rs_baud!=4800&&rs_baud!=9600&&rs_baud!=19200&&rs_baud!=38400))return 0;}
  else if(same(s,"IDPORT")){if(!number(v,&idport,1)||idport<0x100||idport>0x1f0||(idport&15))return 0;}
@@ -77,8 +78,8 @@ static int recvfile(void){char name[13];u32 size,cwant,c=0xffffffffUL,total=0,ac
  /* A single DOS process owns this fixed reserved staging name. It is never a valid remote name. */
  if(exists("AUTOUAT.$$$")){last_file_status=IOERR;return statusout(READY,IOERR);}
  f=dcreate("AUTOUAT.$$$");if(f<0){last_file_status=IOERR;return statusout(READY,IOERR);}
+ if(!statusout(READY,OK)){dclose(f);ddelete("AUTOUAT.$$");return 0;}
  transferstatus("Receiving",name,0,size);
- if(!statusout(READY,OK)){dclose(f);ddelete("AUTOUAT.$$$");return 0;}
  while(1){k=framein();if(k==END&&plen==0)break;if(k!=DATA||!plen){err=PROTOCOL;break;}n=plen;if(total>size||(u32)n>size-total){err=INTEGRITY;break;}if(dwrite(f,payload,n)!=n){err=IOERR;break;}
 #ifdef LLD_SHARED_RS
  xfer_bytes=total+(u32)n;
@@ -88,6 +89,7 @@ static int recvfile(void){char name[13];u32 size,cwant,c=0xffffffffUL,total=0,ac
  xfer_step(total,0);
 #endif
  }
+ if(total==size&&err==OK)transferstatus("Verifying CRC",name,total,size);
  if(dclose(f)<0)err=IOERR;if(total!=size||(c^0xffffffffUL)!=cwant)err=INTEGRITY;
  if(err==OK){if(drename("AUTOUAT.$$$",name)<0)err=IOERR;}
  if(err!=OK){ddelete("AUTOUAT.$$$");screenerror("Receive failed",err);}else{transferstatus("Received",name,total,size);screenline("Receive complete; CRC verified. Waiting for host requests.");}last_file_status=err;lognum(name,err);if(k<0||k==DATA)return 0;return statusout(RESULT,err);}
@@ -95,11 +97,13 @@ static int sendfile(const char*name){int f,n,st;u32 size=0,sent=0,c=0xffffffffUL
  last_file_status=INVALID;if(!valid(name))return statusout(RESULT,INVALID);f=dopen(name);if(f<0){last_file_status=MISSING;return statusout(RESULT,MISSING);}
 #ifdef LLD_SHARED_RS
  xfer_preparing(name);
+#else
+ transferstatus("Preparing CRC",name,0,0);
 #endif
  while((n=dread(f,filebuf,transferblock))>0){size+=n;c=crcstep(c,filebuf,n);}dclose(f);if(n<0)return statusout(RESULT,IOERR);
  zero(meta,21);textcopy((char*)meta,name);set32(meta+13,size);set32(meta+17,c^0xffffffffUL);
- transferstatus("Sending",name,0,size);
  if(!frameout(PUT,meta,21))return 0;st=statusin(READY);last_file_status=st;if(st<0)return 0;if(st!=OK)return 1;f=dopen(name);if(f<0)return 0;
+ transferstatus("Sending",name,0,size);
  while((n=dread(f,filebuf,transferblock))>0){if(!frameout(DATA,filebuf,n)){dclose(f);return 0;}
 #ifdef LLD_SHARED_RS
  xfer_bytes=sent+(u32)n;
@@ -109,6 +113,7 @@ static int sendfile(const char*name){int f,n,st;u32 size=0,sent=0,c=0xffffffffUL
  xfer_step(sent,0);
 #endif
  }dclose(f);if(n<0)return 0;
+ if(sent==size)transferstatus("Verifying CRC",name,sent,size);
  if(!frameout(END,0,0))return 0;st=statusin(RESULT);last_file_status=st;lognum(name,(u16)st);if(st==OK){transferstatus("Sent",name,sent,size);screenline("Send complete; host verified CRC. Waiting for host requests.");}else screenerror("Send failed",(u16)st);return st>=0;}
 
 #ifdef LLD_SHARED_RS

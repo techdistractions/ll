@@ -166,7 +166,7 @@ void core_flow_set(int on){llflow_enabled=on;}
 #undef net_recv
 int core_config(void){
  /* Re-read the same file on Connect. Restore defaults before the DOS parser. */
- fault.valid=0;configured_pace=0;nictype=macmode=macformat_seen=allowrun=jobmem=0;idport=0x110;timeout=retries=retryticks=port=nic=0;transferblock=BLOCK;host[0]=root[0]=request[0]=macoverride[0]=0;manager_mode=1;rs_com=2;rs_baud=9600;rs_pace=4;
+ fault.valid=0;configured_pace=0;nictype=macmode=macformat_seen=allowrun=jobmem=0;idport=0x110;timeout=retries=retryticks=port=nic=0;transferblock=BLOCK;host[0]=root[0]=request[0]=macoverride[0]=0;manager_mode=1;rs_com=2;rs_baud=9600;rs_pace=0;
  if(!config()||!root[0]||!host[0]||!port||!timeout)return 0;
  configured_pace=rs_pace;
  textcopy(rootcfg,root);textcopy(hostname,host);hostport=port;timeout_ticks=timeout;return 1;

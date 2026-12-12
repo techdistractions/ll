@@ -84,19 +84,21 @@ static void screenvalue(u32 n){static const u32 places[]={1000000000UL,100000000
 static void screenerror(const char*s,u16 code){screenpart("LL: ");screenpart(s);screenpart(" (code ");screenvalue(code);screenpart("). See AGENT.LOG.\r\n");}
 #ifdef LLD_SHARED_RS
 #include "LLDTIME.H"
+#include "../SHARED/LLXFER.H"
 static u32 lld_biosclock(void);
 /* Read the full BDA tick count atomically; don't consume DOS's midnight flag. */
 #pragma aux lld_biosclock="push es" "mov ax,40h" "mov es,ax" "pushf" "cli" "mov ax,es:[6ch]" "mov dx,es:[6eh]" "popf" "pop es" value [dx ax] modify [ax dx];
-static int xfer_active,xfer_started,xfer_tx;
-static u32 xfer_start,xfer_draw,xfer_bytes,xfer_total,xfer_prep_ds;
+static int xfer_active,xfer_started,xfer_tx,xfer_frozen;
+static u32 xfer_start,xfer_draw,xfer_bytes,xfer_total,xfer_prep_ds,xfer_wall,xfer_stop;
 static char xfer_name[13];
 static void ui_xfer_line(const char*);
 static void ui_xfer_lock(void);
-static void xfer_begin(int tx){xfer_active=1;ui_xfer_lock();xfer_started=0;xfer_tx=tx;xfer_start=xfer_draw=lld_biosclock();xfer_bytes=xfer_total=xfer_prep_ds=0;}
+static void xfer_begin(int tx){xfer_active=1;ui_xfer_lock();xfer_started=xfer_frozen=0;xfer_tx=tx;xfer_wall=xfer_start=xfer_draw=lld_biosclock();xfer_bytes=xfer_total=xfer_prep_ds=0;}
 static void xfer_preparing(const char*name){char b[48];textcopy(b,"TX ");textcopy(b+slen(b),name);textcopy(b+slen(b)," preparing CRC...");ui_xfer_line(b);}
-static void xfer_text(char*b,u32 now){u32 ds=lld_elapsed_ds(xfer_start,now);textcopy(b,xfer_tx?"TX ":"RX ");textcopy(b+slen(b),xfer_name);textcopy(b+slen(b)," ");lld_decimal(b,xfer_bytes);textcopy(b+slen(b),"/");lld_decimal(b,xfer_total);textcopy(b+slen(b),"  ");lld_decimal(b,lld_rate(xfer_bytes,ds));textcopy(b+slen(b)," B/s  ");lld_decimal(b,ds/10);textcopy(b+slen(b),".");lld_decimal(b,ds%10);textcopy(b+slen(b),"s");}
-static void xfer_step(u32 done,int force){u32 now;char b[80];if(!xfer_started)return;xfer_bytes=done;now=lld_biosclock();if(!force&&lld_ticks_between(xfer_draw,now)<18)return;xfer_draw=now;xfer_text(b,now);ui_xfer_line(b);}
-static void xfer_end(int rc){char b[128];int st=last_file_status;xfer_active=0;if(!xfer_started)return;if(!rc&&st==OK)st=PROTOCOL;else if(st<0)st=PROTOCOL;xfer_text(b,lld_biosclock());textcopy(b+slen(b),rc&&st==OK?" CRC OK":" FAIL code=");if(!rc||st!=OK)lld_decimal(b,(u16)st);ui_xfer_line(b);textcopy(b+slen(b)," prep=");lld_decimal(b,xfer_prep_ds/10);textcopy(b+slen(b),".");lld_decimal(b,xfer_prep_ds%10);textcopy(b+slen(b),"s");logline(b);xfer_started=0;}
+static void xfer_text(char*b,u32 now){u32 ds=lld_elapsed_ds(xfer_start,xfer_frozen?xfer_stop:now),rate=lld_rate(xfer_bytes,ds);textcopy(b,xfer_tx?"TX ":"RX ");textcopy(b+slen(b),xfer_name);textcopy(b+slen(b)," ");lld_decimal(b,xfer_bytes);textcopy(b+slen(b),"/");lld_decimal(b,xfer_total);textcopy(b+slen(b),"  ");lld_decimal(b,rate);textcopy(b+slen(b)," B/s  ");lld_decimal(b,ds/10);textcopy(b+slen(b),".");lld_decimal(b,ds%10);textcopy(b+slen(b),"s ");lld_decimal(b,ll_percent(xfer_bytes,xfer_total));textcopy(b+slen(b),"%");if(rate&&xfer_bytes<xfer_total){textcopy(b+slen(b)," ETA ");lld_decimal(b,ll_eta(xfer_bytes,xfer_total,rate));textcopy(b+slen(b),"s");}}
+static void xfer_step(u32 done,int force){u32 now;char b[112];if(!xfer_started||xfer_frozen)return;xfer_bytes=done;now=lld_biosclock();if(!force&&lld_ticks_between(xfer_draw,now)<18)return;xfer_draw=now;xfer_text(b,now);ui_xfer_line(b);}
+static void xfer_verify(void){char b[48];if(!xfer_started||xfer_frozen)return;xfer_stop=lld_biosclock();xfer_frozen=1;textcopy(b,xfer_tx?"TX ":"RX ");textcopy(b+slen(b),xfer_name);textcopy(b+slen(b)," verifying CRC...");ui_xfer_line(b);}
+static void xfer_end(int rc){char b[192];int st=last_file_status;xfer_active=0;if(!xfer_started)return;if(!rc&&st==OK)st=PROTOCOL;else if(st<0)st=PROTOCOL;xfer_text(b,lld_biosclock());textcopy(b+slen(b),rc&&st==OK?" CRC OK":" FAIL code=");if(!rc||st!=OK)lld_decimal(b,(u16)st);ui_xfer_line(b);textcopy(b+slen(b)," prep=");lld_decimal(b,xfer_prep_ds/10);textcopy(b+slen(b),".");lld_decimal(b,xfer_prep_ds%10);textcopy(b+slen(b),"s total=");lld_decimal(b,lld_elapsed_ds(xfer_wall,lld_biosclock())/10);textcopy(b+slen(b),"s");logline(b);xfer_started=0;}
 #endif
 static void transferstatus(const char*verb,const char*name,u32 done,u32 total){
 #ifdef LLD_SHARED_RS
@@ -209,8 +211,8 @@ static int recvfile(void){char name[13];u32 size,cwant,c=0xffffffffUL,total=0,ac
  /* A single DOS process owns this fixed reserved staging name. It is never a valid remote name. */
  if(exists("AUTOUAT.$$$")){last_file_status=IOERR;return statusout(READY,IOERR);}
  f=dcreate("AUTOUAT.$$$");if(f<0){last_file_status=IOERR;return statusout(READY,IOERR);}
+ if(!statusout(READY,OK)){dclose(f);ddelete("AUTOUAT.$$");return 0;}
  transferstatus("Receiving",name,0,size);
- if(!statusout(READY,OK)){dclose(f);ddelete("AUTOUAT.$$$");return 0;}
  while(1){k=framein();if(k==END&&plen==0)break;if(k!=DATA||!plen){err=PROTOCOL;break;}n=plen;if(total>size||(u32)n>size-total){err=INTEGRITY;break;}if(dwrite(f,payload,n)!=n){err=IOERR;break;}
 #ifdef LLD_SHARED_RS
  xfer_bytes=total+(u32)n;
@@ -220,6 +222,9 @@ static int recvfile(void){char name[13];u32 size,cwant,c=0xffffffffUL,total=0,ac
  xfer_step(total,0);
 #endif
  }
+ #ifdef LLD_SHARED_RS
+ if(total==size&&err==OK)xfer_verify();
+ #endif
  if(dclose(f)<0)err=IOERR;if(total!=size||(c^0xffffffffUL)!=cwant)err=INTEGRITY;
  if(err==OK){if(drename("AUTOUAT.$$$",name)<0)err=IOERR;}
  if(err!=OK){ddelete("AUTOUAT.$$$");screenerror("Receive failed",err);}else{transferstatus("Received",name,total,size);screenline("Receive complete; CRC verified. Waiting for host requests.");}last_file_status=err;lognum(name,err);if(k<0||k==DATA)return 0;return statusout(RESULT,err);}
@@ -230,8 +235,8 @@ static int sendfile(const char*name){int f,n,st;u32 size=0,sent=0,c=0xffffffffUL
 #endif
  while((n=dread(f,filebuf,transferblock))>0){size+=n;c=crcstep(c,filebuf,n);}dclose(f);if(n<0)return statusout(RESULT,IOERR);
  zero(meta,21);textcopy((char*)meta,name);set32(meta+13,size);set32(meta+17,c^0xffffffffUL);
- transferstatus("Sending",name,0,size);
  if(!frameout(PUT,meta,21))return 0;st=statusin(READY);last_file_status=st;if(st<0)return 0;if(st!=OK)return 1;f=dopen(name);if(f<0)return 0;
+ transferstatus("Sending",name,0,size);
  while((n=dread(f,filebuf,transferblock))>0){if(!frameout(DATA,filebuf,n)){dclose(f);return 0;}
 #ifdef LLD_SHARED_RS
  xfer_bytes=sent+(u32)n;
@@ -241,6 +246,9 @@ static int sendfile(const char*name){int f,n,st;u32 size=0,sent=0,c=0xffffffffUL
  xfer_step(sent,0);
 #endif
  }dclose(f);if(n<0)return 0;
+ #ifdef LLD_SHARED_RS
+ if(sent==size)xfer_verify();
+ #endif
  if(!frameout(END,0,0))return 0;st=statusin(RESULT);last_file_status=st;lognum(name,(u16)st);if(st==OK){transferstatus("Sent",name,sent,size);screenline("Send complete; host verified CRC. Waiting for host requests.");}else screenerror("Send failed",(u16)st);return st>=0;}
 
 #ifdef LLD_SHARED_RS
