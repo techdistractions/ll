@@ -66,7 +66,7 @@ static unsigned sent_ok,got_ok,host_ops,queued_ops,last_result;
 static char queuedir[256];
 static char pendingname[13],remotedir[64],localbase[256],serverdir[256],savedir[256],pathbuf[272],statusbuf[96];
 static u8 remoteattrs[128],dta[43];
-static const char cls[]=LLW_SHELL_CLASS,title[]="Lite Link Windows b" LL_BUILD_TEXT " [Shell]";
+static const char cls[]=LLW_SHELL_CLASS,title[]="Lite Link Windows " LL_VERSION " [Shell]";
 static const char hello[14]={'L','L','W','I','N',' ',' ',' ','0','.','0','2','2',4};
 /* Last completed/entered startup checkpoint, in the launch directory.
  * Close the file at each step so a lockup leaves readable evidence. */

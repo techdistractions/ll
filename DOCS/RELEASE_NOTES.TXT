@@ -1,6 +1,8 @@
 LITE LINK 0.0.32
 ================
-Development source; local Watcom build and hardware qualification pending.
+Watcom/JWasm build passed for all thirteen executables on 2026-12-12.
+Two existing web browser W124 warnings. Version caption cleanup needs
+final rebuild; 0.0.32 hardware qualification remains pending.
 
 0.0.31: DOS dedicated COM1/IRQ4 or COM2/IRQ3 RX/TX, independent IRQRX
 and IRQTX settings, conservative initialization, case-insensitive LLDCFG
@@ -16,7 +18,7 @@ LL32 Clear Queue discards idle resume metadata after confirmation.
 Standalone terminal and emergency bootstrap remain polling. HTTP
 utility timing is not yet aligned with file-manager timing.
 
-No compiled 0.0.32 distribution has been qualified or published yet.
+No compiled 0.0.32 distribution has been runtime-qualified or published yet.
 
 LITE LINK 0.0.30 - PRE-RELEASE
 ====================================

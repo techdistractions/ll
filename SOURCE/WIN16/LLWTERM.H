@@ -25,7 +25,7 @@ static void shell_terminal(void){WNDCLASS wc;MSG m;char b[80];if(!serial_profile
  wc.hIcon=shell_icon();
 #endif
  wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)GetStockObject(WHITE_BRUSH);wc.lpszClassName="LLWTERM";if(!RegisterClass(&wc)){status("Cannot create Terminal class");return;}term_registered=1;}
- textcopy(b,"Lite Link Windows b" LL_BUILD_TEXT " [Terminal] COM");dec(b+slen(b),core_terminal_com());append(b," @ ");dec(b+slen(b),core_transport_baud());
+ textcopy(b,"Lite Link Windows " LL_VERSION " [Terminal] COM");dec(b+slen(b),core_terminal_com());append(b," @ ");dec(b+slen(b),core_transport_baud());
  ts=0;term_col=term_len=term_pos=term_quit=0;tw=CreateWindow("LLWTERM",b,WS_OVERLAPPEDWINDOW,4,2,624,180,NULL,NULL,instance,NULL);if(!tw){status("Cannot create Terminal window");return;}
  tl=term_child("LISTBOX","",WS_BORDER|WS_VSCROLL,303);te=term_child("EDIT","AT",WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,304);tb=term_child("BUTTON","&Send (Enter)",BS_PUSHBUTTON|WS_TABSTOP,301);tc=term_child("BUTTON","&Shell (Esc)",BS_PUSHBUTTON|WS_TABSTOP,302);ts=term_child("STATIC","",SS_LEFT,305);if(!tl||!te||!tb||!tc||!ts){DestroyWindow(tw);status("Cannot create Terminal controls");return;}SendMessage(te,EM_LIMITTEXT,126,0);
  http_active=1;ShowWindow(mainw,SW_HIDE);ShowWindow(tw,SW_SHOWNORMAL);term_layout();SetFocus(te);SendMessage(te,EM_SETSEL,0,MAKELONG(0,0xffff));term_open=core_terminal_open();if(!term_open)term_error();else term_status("Enter AT command | Enter sends | Esc returns");

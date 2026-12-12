@@ -41,7 +41,7 @@ DOS 2.x compatibility is not fully qualified across all tools.
 LLW targets Windows 1.01,
 2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
 not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental (0.0.30 pre-release).
+machine. The current release is experimental (0.0.32; runtime qualification pending).
 All 13 targets built in the consolidated audit on 2026-12-03.
 Combined runtime qualification is still outstanding.
 
@@ -91,7 +91,7 @@ DOS example (LLDCFG in the same directory as LL.INI):
 
   LLDCFG
   CFG> NETWORK.BAUD=19200
-  CFG> NETWORK.PACE=1
+  CFG> NETWORK.PACE=0
   CFG> SHELL.HOST=192.168.1.8
   CFG> SAVE
 
@@ -227,7 +227,9 @@ BAUD        1200, 2400, 4800, 9600, 19200, 38400. Both ends must
             match; 9600 is conservative. 19200 with PACE=1 has
             worked on an XT. 38400 is experimental for DOS; a
             Windows COMM driver may reject it.
-PACE        RS2WiFi byte delay, 0-20 ms. 4 conservative, 1 faster.
+PACE        RS2WiFi byte delay, 0-20 ms. 0 for buffered transport.
+IRQRX       ON/OFF (DOS only; default ON).
+IRQTX       ON/OFF (DOS only; default ON).
             0 may cause dropped bytes or failed transfers on an XT.
 RXPACK      128 or 256; 128 portable, 256 optional DOS setting.
             LLW retains its 128-byte receive packet limit.

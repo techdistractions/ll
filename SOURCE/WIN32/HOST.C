@@ -16,11 +16,7 @@
 #endif
 #include "au.h"
 #include "../SHARED/LLVER.H"
-#if defined(LITELINK) && defined(LEGACY_WIN32S)
-#define LLHOSTVER "0.0.29"
-#else
-#define LLHOSTVER "0.0.9"
-#endif
+#define LLHOSTVER LL_VERSION
 #ifdef LITELINK
 #define APP_STARTFAIL "LiteLink LL32 " LLHOSTVER " startup failed\r\nStage: "
 #define APP_TITLE "LiteLink startup error"

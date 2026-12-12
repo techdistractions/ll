@@ -335,7 +335,7 @@ hello[13]=(resume_pending?2:(request[0]?1:0))|(manager_mode?LL_CAP_MANAGER:0);
  else return 0;}}
 int __cdecl agent_main(void){u16 attempt,ver;int ok=0;
 #ifdef LITELINK
-screenline("LiteLink LLShell " LL_VERSION " (RS2 W009)");
+screenline("LiteLink LLShell " LL_VERSION);
 #else
 screenline("AUTOUAT 0.0.7 - starting DOS network agent.");
 #endif
@@ -344,7 +344,7 @@ logfd=log_open();
 #ifdef LLD_SHARED_RS
 logline("LiteLink LLD " LL_VERSION);
 #else
-logline("LiteLink LLShell " LL_VERSION " (RS2 W009)");
+logline("LiteLink LLShell " LL_VERSION);
 #endif
 #else
 logline("AUTOUAT 0.0.7 DOS polling agent");

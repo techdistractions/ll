@@ -1,4 +1,4 @@
-LITE LINK DOS COMMANDS - 0.0.30 release candidate
+LITE LINK DOS COMMANDS - 0.0.32
 ================================
 Current commands; use the program help for details.
 LLD [/SHELL]                      Two-pane file transfer shell
