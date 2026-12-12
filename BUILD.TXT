@@ -24,7 +24,15 @@ To persist the default toolchain on the development PC (once only):
 
 From the source checkout:
   MAKE
-  MAKE /CHECK   (build once and collect fresh OUTPUT.ZIP)
+  MAKE /CHECK   (equivalent to MAKE)
+
+Every normal MAKE invocation replaces OUTPUT.ZIP in the root, including
+failed compiler/toolchain runs. It contains BUILD.LOG, build exit status,
+version, available fresh maps/listings/assembler logs and, on success,
+all thirteen newly compiled binaries plus SIZES.TXT. No live configuration
+or user transfer files are included. Return OUTPUT.ZIP for diagnosis or
+release preparation. The original build exit code is preserved; archive
+failure returns 90. Windows PowerShell is required for ZIP collection.
 
 All thirteen executables are built into DIST. OUT is compiler scratch space.
 LLDBOOTW.COM and LLDTERM.COM now build directly from their MASM-compatible

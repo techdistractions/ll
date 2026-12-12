@@ -1,7 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if /i "%~1"=="/CHECK" goto check
+rem Normal builds always collect evidence. Only AUDIT calls the internal build.
+if /i not "%~1"=="/INTERNAL" goto check
 rem Use the permanent machine-local tool configuration first, then portable defaults.
 if not defined LLTOOLS set "LLTOOLS=C:\Retro\DosBox-X\CDrive\TOOLS"
 if exist "%LLTOOLS%\TOOLCHAIN.BAT" (
