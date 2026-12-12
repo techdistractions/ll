@@ -1,3 +1,24 @@
+LITE LINK 0.0.36
+================
+Diagnostic development revision. Build and hardware qualification pending.
+
+Sharp DOS2X: 0.0.35 detected stopped BIOS ticks before UART startup,
+even with serial interrupts disabled and without LPTSTORE. The floppy
+benchmark and LLDBOOTW provide comparison cases.
+
+LLD records FLAGS/IF, PIC IMR/ISR/IRR, PIT channel 0 latched count,
+direct BDA and engine tick counts, INT08 and INT1C addresses at startup.
+Avoid redundant BIOS video mode reset when already in 80-column text.
+If ticks stall, test foreground STI and, only with live PIT, valid INT08
+and no PIC in-service IRQ, temporary IRQ0 unmask. Restore the mask bit
+on normal exit. If tick progress cannot be demonstrated, exit before
+opening UART. No speculative EOI, vector hook, PIT reprogramming,
+BIOS tick writes or fabricated timing. Existing DOS polling selection
+and CRC/file-transfer protocol are unchanged.
+
+AGENT.LOG contains persistent checkpoints. No LL.INI changes required.
+This is not a confirmed fix for the BIOS timer; real hardware needed.
+
 LITE LINK 0.0.35
 ================
 Development revision: build and hardware test pending.

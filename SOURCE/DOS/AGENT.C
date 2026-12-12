@@ -74,8 +74,9 @@ static u8 filebuf[BLOCK];static u16 transferblock=BLOCK;
 static char inibuf[2048];
 #endif
 static void logline(const char*s){if(logfd!=0xffff){dwrite(logfd,s,slen(s));dwrite(logfd,"\r\n",2);}}
-static void lognum(const char*s,u16 n){char b[6];unsigned i=0;do{b[i++]=(char)('0'+n%10);n/=10;}while(n);logline(s);while(i)dwrite(logfd,&b[--i],1);dwrite(logfd,"\r\n",2);}
-/* Foreground DOS handle 1 only; no timer, IRQ hook or resident screen state. */
+static void lognum(const char*s,u16 n){char b[6];unsigned i=0;if(logfd==0xffff)return;do{b[i++]=(char)('0'+n%10);n/=10;}while(n);logline(s);while(i)dwrite(logfd,&b[--i],1);dwrite(logfd,"\r\n",2);}
+#include "LLDCLOCK.H"
+/* Foreground DOS handle 1 only; no timer hook or resident screen state. */
 static void screenpart(const char*s){if(!ui_output(s))dwrite(1,s,slen(s));}
 static void screenline(const char*s){screenpart("LL: ");screenpart(s);screenpart("\r\n");}
 #ifdef LLD_SHARED_RS
@@ -338,8 +339,8 @@ hello[13]=(resume_pending?2:(request[0]?1:0))|(manager_mode?LL_CAP_MANAGER:0);
  else return 0;}}
 /* On legacy DOS verify the clock used by all serial timeouts before
  * touching the UART. A stopped clock must not cause an infinite wait. */
-static int legacy_clock_ready(void){u16 t=net_ticks(),i,j;for(i=0;i<4;i++)for(j=0;j<65535U;j++)if(net_ticks()!=t)return 1;return 0;}
-int __cdecl agent_main(void){u16 attempt,ver;int ok=0;
+int __cdecl agent_main(void){u16 attempt,ver;int ok=0;ClockDiag entry;
+ clk_sample(&entry);
 #ifdef LITELINK
 screenline("LiteLink LLShell " LL_VERSION);
 #else
@@ -358,6 +359,7 @@ logline("AUTOUAT 0.0.7 DOS polling agent");
 ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
  if((ver&255)<2){logline("Requires DOS 2.0+");screenline("Requires DOS 2.0+. See AGENT.LOG.");return 2;}
  dos_legacy=(ver&255)<3||((ver&255)==3&&(ver>>8)<30);
+ if(dos_legacy){clk_log("agent entry",&entry);clk_trace("after DOS version");}
  if(!config()){logline("Invalid/missing configuration INI");screenline("Invalid/missing configuration INI. See AGENT.LOG.");return 2;}if(dos_legacy){allowrun=jobmem=0;logline("DOS 2.0-3.2: file manager enabled; remote DOS jobs disabled.");
  if(nictype==3){rs_irq_rx=rs_irq_tx=0;logline("Legacy DOS RS2WIFI: polling; serial IRQ hooks disabled.");}}logline(nictype==3?"NIC=RS2WIFI pull-packet transport":nictype==2?"NIC=3C509B native byte-I/O polling":(nictype==1?"NIC=PICOMEM":"NIC=NE2000"));screenline(nictype==3?"NIC=RS2WIFI - serial pull-packet transport.":nictype==2?"NIC=3C509B - native polling, no resident driver.":(nictype==1?"NIC=PICOMEM - native polling.":"NIC=NE2000 - native polling."));screenpart("LL: Shared directory ");screenpart(root);screenpart("\r\n");originaldrive=dgetdrive();original[0]='\\';if(dgetdir(original+1)<0)return 2;
  if(!job_home()){logline("Invalid control home");screenline("Invalid control home. See AGENT.LOG.");return 2;}
@@ -365,15 +367,16 @@ ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
  if(dchdir(root)<0){logline("Configured ROOT unavailable");screenline("Configured ROOT unavailable. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}
  if(!job_start()){logline("Job state startup failure");screenline("Job state startup failure. See AGENT.LOG.");dsetdrive(originaldrive);dchdir(original);return 2;}
  if(!ll_absvalid(rootabs,64)){logline("W009 local path exceeds DOS browse limit or is invalid");screenline("Configured ROOT exceeds DOS browse limit.");dsetdrive(originaldrive);dchdir(original);return 2;}
- if(manager_mode){ui_start();queue_empty_reset();ui_start_trace("START: manager ready; before orphan cleanup");}
+ if(manager_mode){clk_trace("before UI");ui_start();queue_empty_reset();ui_start_trace("START: manager ready; before orphan cleanup");}
  /* Remove only our reserved orphan after a prior interrupted run. */
- ddelete("AUTOUAT.$$$");
+ ddelete("AUTOUAT.$$");
+ clk_trace("after orphan cleanup");
  for(attempt=0;manager_mode||attempt<=retries;attempt++){if(ui_quitting){ok=1;break;}zero(netstate,sizeof(netstate));set16(netstate+4,port);set16(netstate+6,timeout);set16(netstate+18,slen(host));copy(netstate+20,host,slen(host));set16(netstate+3912,nic);copy(netstate+3978,macoverride,slen(macoverride)+1);set16(netstate+4050,macmode);set16(netstate+4052,nictype);set16(netstate+4054,idport);copy(netstate+3996,ip,4);copy(netstate+4000,mask,4);copy(netstate+4004,gate,4);
  screenpart("LL: Connecting to ");screenpart(host);screenpart(":");screenvalue(port);screenpart(" (attempt ");screenvalue((u16)(attempt+1));screenpart(")...\r\n");lognum("CONNECT attempt",attempt);
 #ifdef LLD_SHARED_RS
  ui_net_active=1;
 #endif
- if(manager_mode&&attempt==0){
+ if(manager_mode&&(attempt==0||(dos_legacy&&nictype==3))){
   if(dos_legacy&&nictype==3){
    ui_note("DOS 2.x compatibility: checking BIOS clock...");ui_render();ui_start_trace("START: legacy clock check");
    if(!legacy_clock_ready()){ui_start_trace("START: BIOS clock stalled; UART not opened");break;}
@@ -386,4 +389,4 @@ ver=dosversion();lognum("DOS version (minor:major hex encoded as decimal)",ver);
  ui_net_active=0;ui_key_count=0;ui_dispatch();
 #endif
  if(nictype==3){rs_keycount=0;if(ui_quitting){ok=1;break;}}if(ok)break;u_connected=0;u_dirty=1;while(remotecwd[0]){unsigned z=slen(remotecwd);dchdir("..");while(z&&remotecwd[z-1]!='\\')z--;if(z)z--;remotecwd[z]=0;}ddelete("AUTOUAT.$$$");logline("Retry after failure");if(manager_mode||attempt<retries)screenline("Waiting to retry connection...");{u16 t=net_ticks(),wait=retryticks,shift=attempt>4?4:attempt;if(manager_mode){while(shift--&&wait<540)wait*=2;if(wait>1080)wait=1080;}while((u16)(net_ticks()-t)<wait){ui_idle();if(ui_quitting)break;}}if(manager_mode&&attempt>100)attempt=100;}
- ui_shutdown();logline(ok?"EXIT PASS":"EXIT FAIL");if(!ok)screenline("Agent stopped after failure. See AGENT.LOG.");else if(!job_handoff)screenline("Agent stopped normally.");dclose(logfd);dsetdrive(originaldrive);dchdir(original);return ok?0:1;}
+ ui_shutdown();logline(ok?"EXIT PASS":"EXIT FAIL");if(!ok)screenline("Agent stopped after failure. See AGENT.LOG.");else if(!job_handoff)screenline("Agent stopped normally.");dclose(logfd);dsetdrive(originaldrive);dchdir(original);clk_finish();return ok?0:1;}

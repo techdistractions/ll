@@ -30,13 +30,14 @@ static u8 u_cache[2000],u_attrs[2000],u_view[2048];
 #endif
 static char u_output[80];static unsigned u_outlen;
 static void ui_local_operation(void);static void ui_localrefresh(void);
+static int u_preserved_mode;
 static u16 ui_keyread(void);static u16 ui_mode(void);static u16 ui_cursor(void);static void ui_cursor_set(u16);static void ui_modeset(u16);static void ui_vwrite(u16,u16,const char*,u16,u16);
 #ifdef LLD_SHARED_RS
 #pragma aux ui_keyread="pushf" "push bx" "push cx" "push dx" "push si" "push di" "push bp" "push ds" "push es" "mov ah,1" "int 16h" "jz short K0" "xor ah,ah" "int 16h" "jmp short K1" "K0:" "xor ax,ax" "K1:" "pop es" "pop ds" "pop bp" "pop di" "pop si" "pop dx" "pop cx" "pop bx" "popf" value [ax] modify [ax];
 #else
 #pragma aux ui_keyread="mov ah,1" "int 16h" "jz short K0" "xor ah,ah" "int 16h" "jmp short K1" "K0:" "xor ax,ax" "K1:" value [ax] modify [ax];
 #endif
-#pragma aux ui_mode="mov ah,0fh" "int 10h" "cld" "xor ah,ah" value [ax] modify [ax bx];
+#pragma aux ui_mode="mov ah,0fh" "int 10h" "cld" value [ax] modify [ax bx];
 #pragma aux ui_cursor="mov ah,3" "xor bh,bh" "int 10h" "cld" value [cx] modify [ax bx cx dx];
 #pragma aux ui_cursor_set="mov ah,1" "int 10h" "cld" parm [cx] modify [ax];
 #pragma aux ui_modeset="xor ah,ah" "int 10h" "cld" parm [ax] modify [ax];
@@ -102,16 +103,23 @@ static int ui_read_view(const char*leaf){char p[80];int f,n;ui_viewpath(p,leaf);
 static void ui_load(void){unsigned i;if(!ui_read_view("LLVIEW.NEW")&&!ui_read_view("LLVIEW.DAT"))return;if(u_view[67]||u_view[131]||get16(u_view+134)>UI_ITEMS||get16(u_view+136)>get16(u_view+134)||get16(u_view+138)>1)return;/* V1/V2 local path is export-relative; V3 is drive-absolute. */if(!relvalid((char*)u_view+68))return;if(u_view[3]=='3'){if(!ll_absvalid((char*)u_view+4,64)||u_view[4]!=rootabs[0])return;textcopy(u_locrel,(char*)u_view+4);}else if(!ui_path(u_locrel,(char*)u_view+4))return;textcopy(u_remrel,(char*)u_view+68);u_side=get16(u_view+132)&1;u_qcount=get16(u_view+134);u_qpaused=resume_pending?0:1;u_qnext=get16(u_view+136);u_queue_side=get16(u_view+138);for(i=0;i<u_qcount;i++){if(u_view[144+i*13+12]||!valid((char*)u_view+144+i*13)){u_qcount=0;break;}textcopy(u_queue[i],(char*)u_view+144+i*13);}if(u_view[3]=='2'||u_view[3]=='3'){copy(u_queueattr,u_view+1808,128);if(!tree_unpack(&u_tree,u_view+1936)){u_qcount=0;zero(&u_tree,sizeof(u_tree));}u_qok=get16(u_view+2036);u_qfail=get16(u_view+2038);u_treefail=get16(u_view+2040);u_qdirs=get16(u_view+2042);}ui_note("Restored view; F5 resumes saved copy queue.");}
 /* Close/reopen the existing log to commit a checkpoint even if DOS 2.x
  * subsequently hangs. Absolute control-home path, not the exported root. */
-static void ui_start_trace(const char*s){char p[80];if(logfd==0xffff)return;logline(s);dclose(logfd);logfd=0xffff;homepath(p,"AGENT.LOG");logfd=dopenrw(p);if(logfd!=0xffff&&dseekend(logfd)<0){dclose(logfd);logfd=0xffff;}}
-static void ui_start(void){
- ui_start_trace("START: BIOS video setup");u_oldmode=ui_mode();u_oldcursor=ui_cursor();ui_modeset(u_oldmode==7?7:3);u_vseg=u_oldmode==7?0xb000:0xb800;ui_cursor_set(0x2000);
+static void ui_start_trace(const char*s){char p[80];if(logfd==0xffff)return;logline(s);clk_trace("checkpoint");dclose(logfd);logfd=0xffff;homepath(p,"AGENT.LOG");logfd=dopenrw(p);if(logfd!=0xffff&&dseekend(logfd)<0){dclose(logfd);logfd=0xffff;}}
+static void ui_start(void){u16 info;
+ ui_start_trace("START: BIOS video setup");info=ui_mode();u_oldmode=info&255;clk_trace("after INT10 mode query");
+ u_oldcursor=ui_cursor();clk_trace("after INT10 cursor query");
+ /* Avoid unnecessary video BIOS mode reset on the already-80-column XT. */
+ u_preserved_mode=dos_legacy&&(info>>8)==80&&(u_oldmode==2||u_oldmode==3||u_oldmode==7);
+ if(u_preserved_mode)logline("START: preserving existing 80-column video mode");
+ else ui_modeset(u_oldmode==7?7:3);
+ clk_trace("after mode selection");u_vseg=u_oldmode==7?0xb000:0xb800;
+ ui_cursor_set(0x2000);clk_trace("after INT10 cursor hide");
  zero(u_cache,sizeof(u_cache));zero(u_attrs,sizeof(u_attrs));u_live=1;u_tick=net_ticks()-1;textcopy(u_locrel,rootabs);
  ui_note("Starting file manager...");ui_start_trace("START: first screen render");ui_render();ui_start_trace("START: first screen complete");
  ui_note("Loading saved view...");ui_render();ui_start_trace("START: loading saved view");ui_load();
  ui_note("Scanning local directory...");ui_render();ui_start_trace("START: local directory scan");ui_localrefresh();u_refresh=0;ui_start_trace("START: local directory scan returned");
  if(!same(u_status,"Local directory scan incomplete; check AGENT.LOG."))ui_note("Connecting to configured peer...");ui_render();ui_start_trace("START: populated screen complete");
 }
-static void ui_shutdown(void){if(!u_live)return;ui_save();u_live=0;ui_cursor_set(u_oldcursor);ui_modeset(u_oldmode);}
+static void ui_shutdown(void){if(!u_live)return;ui_save();u_live=0;if(u_preserved_mode){char blank[80];unsigned i;for(i=0;i<80;i++)blank[i]=32;for(i=0;i<25;i++)ui_vwrite(u_vseg,i*160,blank,80,7);}else ui_modeset(u_oldmode);ui_cursor_set(u_oldcursor);clk_trace("after UI shutdown");}
 static int ui_list_remote(void){int k;unsigned i,j,nt=0;char tags[UI_ITEMS][13];for(i=0;i<u_nr;i++)if(u_remote[i].tag)textcopy(tags[nt++],u_remote[i].name);u_nr=0;u_total_remote=0;ui_nav(u_remote,&u_nr);while((k=framein())==ENTRY){if(plen!=22||payload[12]||!valid((char*)payload))return 0;u_total_remote++;if(u_nr<UI_ITEMS){UiItem*it=u_remote+u_nr++;zero(it,sizeof(*it));textcopy(it->name,(char*)payload);it->size=get32(payload+13);it->attr=payload[17];it->date=get16(payload+18);it->time=get16(payload+20);for(j=0;j<nt;j++)if(same(tags[j],it->name))it->tag=1;}}ui_sort(u_remote,u_nr);ui_clamp(1);u_want_list=0;u_dirty=1;if(k!=RESULT||plen!=2)return 0;if(get16(payload)!=OK)ui_note("Peer directory unavailable or truncated; connection preserved.");return 1;}
 static void ui_local_operation(void){int status=OK;char rel[64];if(!u_op||u_opside||u_op==JOB_SUBMIT)return;if(!ui_enter()){ui_note("Local folder unavailable.");u_op=0;return;}if(u_op==CHDIR){textcopy(rel,u_locrel);if(!ll_absdescend(rel,u_arg1,64)||dchdir(rel)<0)status=IOERR;else{u_nl=0;textcopy(u_locrel,rel);u_sel[0]=u_top[0]=0;}}else if(u_op==RENAME){if(exists(u_arg2))status=EXISTS;else if(drename(u_arg1,u_arg2)<0)status=IOERR;}else if(u_op==MKDIR){if(dmkdir(u_arg2)<0)status=IOERR;}else if(u_op==AU_DELETE){logline("UI local delete begin");logline(u_arg1);if(ddelete(u_arg1)<0)status=IOERR;lognum("UI local delete result",status);}ui_restore_server();
 #ifdef LLD_SHARED_RS

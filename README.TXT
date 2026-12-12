@@ -1,4 +1,4 @@
-LITE LINK 0.0.35
+LITE LINK 0.0.36
 ================
 
 Lite Link is a small networking suite for DOS and early Windows PCs.
@@ -44,7 +44,7 @@ DOS 2.x compatibility is not fully qualified across all tools.
 LLW targets Windows 1.01,
 2.03 and 3.0 real mode, including 640x200 CGA. These are design targets,
 not a claim of exhaustive compatibility or successful testing on every
-machine. The current release is experimental (0.0.35; runtime qualification pending).
+machine. The current release is experimental (0.0.36; runtime qualification pending).
 All 13 targets built in the consolidated audit on 2026-12-03.
 Combined runtime qualification is still outstanding.
 
