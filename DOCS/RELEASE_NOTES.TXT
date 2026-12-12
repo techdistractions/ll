@@ -21,8 +21,10 @@ RS2WiFi COM1 at 9600 baud, Windows 2.03 real mode.
 
 Freeze this code baseline; further LLW optimization deferred. No
 claim of exhaustive compatibility. Remote jobs still require DOS 3.3+;
-LLFS requires actual DOS 3.30. This records hardware test results, not
-independent verification of the complete 0.0.37 build archive.
+LLFS requires actual DOS 3.30. Final 0.0.37 audit passed on 2026-12-12
+at 23:09 local: 13 executables, exit 0, two existing W124 warnings.
+UPX integrity test passed. No executable source changes since the
+hardware-tested code commit 9cd0dbc910e2ffc96d33be36d6fe1087a70aa2e9.
 
 LITE LINK 0.0.36
 ================

@@ -35,9 +35,14 @@ RELEASE BOUNDARIES
 ------------------
 No executable source changes after the tested 0.0.37 code commit.
 Documentation-only qualification update.
-Final 0.0.37 OUTPUT.ZIP / all thirteen executable hashes not yet
-available to the assistant for verification. Do not substitute prior
-version binaries. Other Windows versions, network adapters, remote
+Final 0.0.37 OUTPUT.ZIP inspected: 2026-12-12 23:09:17-19 local,
+MAKE exit 0, 13 fresh binaries, two existing W124 browser warnings.
+UPX integrity test passed. Audit archive SHA256:
+77c898d143a62d617a9cd79526946a3037f57acd57b02d25a5dc8b65498b6807
+LLD.EXE 58734 bytes, CRC32 2545AA10.
+LLW.EXE 52110 bytes, CRC32 331CEB6C.
+LL32.EXE 186880 bytes, CRC32 59B14BD7.
+All release binaries are to be copied unchanged from this audit. Other Windows versions, network adapters, remote
 jobs and ancillary utilities not newly qualified in this cycle.
 Keep DOS transport frozen. Windows COMM reliability baseline retained;
 LLW speed optimization deferred to a later revision if requested.

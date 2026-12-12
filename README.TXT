@@ -51,7 +51,8 @@ and LLW retains conservative Windows COMM pacing for reliability.
 
 Other DOS 2.x implementations, Windows 1.01/3.0, other machines and
 all ancillary utilities remain design targets, not exhaustively qualified.
-See QUALIFICATION.TXT in the source DOCS directory for evidence and scope.
+All 13 executables built successfully on 2026-12-12; two existing
+browser warnings remain. See QUALIFICATION.TXT for evidence and scope.
 
 2. QUICK START: WINDOWS HOST
 ----------------------------
